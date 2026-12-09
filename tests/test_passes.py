@@ -6,7 +6,13 @@ from app.models import GatePass, Notification, User
 from tests.conftest import extract_csrf_token, login_admin, login_student
 
 
-def _submit_application(client, leaving_date: str, reason: str):
+def _submit_application(
+    client,
+    leaving_date: str,
+    reason: str,
+    leaving_time: str = "10:00",
+    expected_return_time: str = "17:00",
+):
     apply_page = client.get("/student/apply")
     csrf = extract_csrf_token(apply_page.data)
     return client.post(
@@ -17,6 +23,8 @@ def _submit_application(client, leaving_date: str, reason: str):
             "register_number": "22CSE001",
             "department": "Computer Science & Engineering",
             "leaving_date": leaving_date,
+            "leaving_time": leaving_time,
+            "expected_return_time": expected_return_time,
             "reason": reason,
         },
         follow_redirects=True,
@@ -34,6 +42,15 @@ def test_application_validation_blocks_past_dates_and_short_reason(client):
 
     res_spaces = _submit_application(client, date.today().isoformat(), "              ")
     assert b"Reason is required" in res_spaces.data
+
+    res_bad_time = _submit_application(
+        client,
+        date.today().isoformat(),
+        "Valid medical appointment reason.",
+        leaving_time="16:00",
+        expected_return_time="14:00",
+    )
+    assert b"Expected return time must be later than out-time" in res_bad_time.data
     assert GatePass.query.count() == 0
 
 

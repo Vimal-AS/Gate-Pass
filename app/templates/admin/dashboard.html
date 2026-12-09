@@ -39,10 +39,23 @@
     <div class="stat-card__value" style="color:var(--status-approved);" data-countup="{{ stats.approved }}">{{ stats.approved }}</div>
   </div>
   <div class="glass-card stat-card gs-reveal">
-    <div class="stat-card__top"><span>Rejected</span><i data-lucide="x-circle" style="width:16px;height:16px;color:var(--status-rejected);"></i></div>
-    <div class="stat-card__value" style="color:var(--status-rejected);" data-countup="{{ stats.rejected }}">{{ stats.rejected }}</div>
+    <div class="stat-card__top"><span>Overdue Returns</span><i data-lucide="alert-triangle" style="width:16px;height:16px;color:var(--status-rejected);"></i></div>
+    <div class="stat-card__value" style="color:var(--status-rejected);" data-countup="{{ stats.overdue }}">{{ stats.overdue }}</div>
   </div>
 </section>
+
+{% if stats.overdue > 0 %}
+<div class="glass-card glass-card--padded" style="margin-bottom:var(--space-6);border-color:rgba(239,68,68,0.45);background:var(--status-rejected-bg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <i data-lucide="alert-octagon" style="color:var(--status-rejected);"></i>
+    <div>
+      <strong>{{ stats.overdue }} overdue student return{{ 's' if stats.overdue != 1 else '' }} detected</strong>
+      <div style="font-size:0.86rem;color:var(--text-secondary);">Students have exited campus and missed their expected return time.</div>
+    </div>
+  </div>
+  <a href="{{ url_for('admin.dashboard', status='Overdue') }}" class="btn btn--danger btn--sm">Filter Overdue Passes</a>
+</div>
+{% endif %}
 
 <section class="glass-card glass-card--padded" style="margin-bottom:var(--space-6);">
   <form method="GET" action="{{ url_for('admin.dashboard') }}" class="filter-bar">
@@ -57,6 +70,7 @@
         <option value="Pending" {% if filters.status == 'Pending' %}selected{% endif %}>Pending</option>
         <option value="Approved" {% if filters.status == 'Approved' %}selected{% endif %}>Approved</option>
         <option value="Rejected" {% if filters.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+        <option value="Overdue" {% if filters.status == 'Overdue' %}selected{% endif %}>Overdue Returns</option>
       </select>
     </div>
     <div class="field-group">
@@ -86,8 +100,8 @@
             <th>Pass Code</th>
             <th>Student</th>
             <th>Department</th>
-            <th>Leaving Date</th>
-            <th>Status</th>
+            <th>Leaving Window</th>
+            <th>Status / Return</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -107,8 +121,24 @@
                 <div>{{ p.department }}</div>
                 <div style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.reason }}</div>
               </td>
-              <td>{{ p.leaving_date.strftime('%b %d, %Y') }}</td>
-              <td>{{ render_status_badge(p.status) }}</td>
+              <td>
+                <div>{{ p.leaving_date.strftime('%b %d, %Y') }}</div>
+                {% if p.leaving_time and p.expected_return_time %}
+                  <div class="mono" style="font-size:0.76rem;color:var(--text-muted);">{{ p.leaving_time.strftime('%H:%M') }}–{{ p.expected_return_time.strftime('%H:%M') }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start;">
+                  {{ render_status_badge(p.status) }}
+                  {% if p.is_overdue %}
+                    <span class="status-badge status-badge--rejected" style="padding:3px 9px;font-size:0.68rem;">Overdue</span>
+                  {% elif p.is_returned %}
+                    <span style="font-size:0.74rem;color:var(--status-approved);font-weight:600;">Returned</span>
+                  {% elif p.is_used %}
+                    <span style="font-size:0.74rem;color:var(--status-info);font-weight:600;">Out of Campus</span>
+                  {% endif %}
+                </div>
+              </td>
               <td>
                 <div class="row-actions">
                   <button type="button" class="btn btn--ghost btn--sm js-open-drawer" data-pass-id="{{ p.id }}">Inspect</button>
@@ -124,6 +154,11 @@
                       data-pass-code="{{ p.pass_code }}"
                       data-student-name="{{ p.applicant_name }}"
                     >Reject</button>
+                  {% elif p.is_approved and p.is_used and not p.is_returned %}
+                    <form method="POST" action="{{ url_for('admin.mark_returned', pass_id=p.id) }}" style="margin:0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn--primary btn--sm">Mark Returned</button>
+                    </form>
                   {% endif %}
                 </div>
               </td>

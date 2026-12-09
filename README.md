@@ -12,12 +12,13 @@ SmartGate replaces paper college gate slips with a secure, role-isolated digital
 ## Key Features
 
 - **Role-Isolated Auth & Brute-Force Protection**: Separate Student Login, Student Registration, and Admin Console Login portals backed by `Flask-Login`, `werkzeug` password hashing, `Flask-WTF` CSRF tokens, and `Flask-Limiter` rate limits.
-- **Validated Gate Pass Applications**: Client-side + server-side validation for required fields, length limits, and leaving date bounds (no past dates).
-- **Admin Console & Slide-Over Inspection**: Live KPI stat cards, search & multi-filter table (status, department, date), slide-over pass detail drawer, reject confirmation modal, CSV export, and security audit log.
+- **Validated Gate Pass Applications**: Client-side + server-side validation for required fields, length limits, leaving date bounds (no past dates), and planned **Out-Time / Expected Return Time** windows.
+- **Overdue Return Tracking & Alerts**: Automatic detection of students who exited campus and missed their expected return time, triggering in-app alerts for both admins and students plus a one-click **Mark Returned** workflow and **Overdue** filter.
+- **Admin Console & Slide-Over Inspection**: Live KPI stat cards (including live overdue count), search & multi-filter table (status, department, date, overdue), slide-over pass detail drawer, reject confirmation modal, CSV export, and security audit log.
 - **Cryptographic QR Minting (Approval-Only)**: QR codes are generated *only* after admin approval, encode only a signed token (`pid`, `jti`, `vdate`), and expire automatically after the leaving date.
-- **Dedicated Response & Pass Page**: Displays status (`Pending` / `Approved` / `Rejected`), admin remarks, scan-line animated QR reveal, one-click PNG download, and print-friendly layout.
+- **Dedicated Response & Pass Page**: Displays status (`Pending` / `Approved` / `Rejected`), out/return window, return status, admin remarks, scan-line animated QR reveal, one-click PNG download, and print-friendly layout.
 - **Real-Time In-App Notifications**: Bell badge with 10-second polling, toast alerts, unread counter, and dedicated notifications view.
-- **Gate QR Scanner (Bonus)**: Camera-powered (`/gate/scan` via `html5-qrcode`) and manual token verifier with single-use exit locking to prevent replay scans.
+- **Dual-Mode Gate QR Scanner (Bonus)**: Camera-powered (`/gate/scan` via `html5-qrcode`) and manual token verifier supporting **Exit Gate (Check-Out)** and **Return Gate (Check-In)** modes with duplicate-scan prevention.
 - **Responsive Glass UI & Theme Toggle**: Dark/light theme toggle persisted in `localStorage`, GSAP staggered reveals, Lenis smooth scroll, and `prefers-reduced-motion` support across `360px`–`1440px`.
 
 ---

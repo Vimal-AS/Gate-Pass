@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timezone
 import uuid
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -103,6 +103,8 @@ class GatePass(db.Model):
     department = db.Column(db.String(80), nullable=False)
     reason = db.Column(db.Text, nullable=False)
     leaving_date = db.Column(db.Date, nullable=False, index=True)
+    leaving_time = db.Column(db.Time, nullable=True)
+    expected_return_time = db.Column(db.Time, nullable=True)
 
     status = db.Column(db.String(20), nullable=False, default=STATUS_PENDING, index=True)
     admin_remark = db.Column(db.Text, nullable=True)
@@ -115,6 +117,8 @@ class GatePass(db.Model):
 
     is_used = db.Column(db.Boolean, default=False, nullable=False)
     used_at = db.Column(db.DateTime, nullable=True)
+    returned_at = db.Column(db.DateTime, nullable=True)
+    overdue_notified_at = db.Column(db.DateTime, nullable=True)
 
     created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
     updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now, nullable=False)
@@ -142,6 +146,36 @@ class GatePass(db.Model):
     def is_expired(self) -> bool:
         return date.today() > self.leaving_date
 
+    @property
+    def is_returned(self) -> bool:
+        return self.returned_at is not None
+
+    @property
+    def expected_return_dt(self) -> datetime:
+        cutoff_time = self.expected_return_time or time(23, 59, 59)
+        return datetime.combine(self.leaving_date, cutoff_time)
+
+    @property
+    def is_overdue(self) -> bool:
+        return (
+            self.is_approved
+            and self.is_used
+            and not self.is_returned
+            and datetime.now() > self.expected_return_dt
+        )
+
+    @property
+    def return_status_label(self) -> str:
+        if not self.is_approved:
+            return "-"
+        if self.is_returned:
+            return "Returned"
+        if self.is_overdue:
+            return "Overdue"
+        if self.is_used:
+            return "Out of Campus"
+        return "Not Yet Exited"
+
     def to_summary_dict(self) -> dict:
         return {
             "id": self.id,
@@ -151,12 +185,20 @@ class GatePass(db.Model):
             "department": self.department,
             "reason": self.reason,
             "leaving_date": self.leaving_date.isoformat(),
+            "leaving_time": self.leaving_time.strftime("%H:%M") if self.leaving_time else None,
+            "expected_return_time": (
+                self.expected_return_time.strftime("%H:%M") if self.expected_return_time else None
+            ),
             "status": self.status,
             "admin_remark": self.admin_remark or "",
             "reviewed_at": self.reviewed_at.isoformat() if self.reviewed_at else None,
             "created_at": self.created_at.isoformat(),
             "is_used": self.is_used,
             "used_at": self.used_at.isoformat() if self.used_at else None,
+            "is_returned": self.is_returned,
+            "returned_at": self.returned_at.isoformat() if self.returned_at else None,
+            "is_overdue": self.is_overdue,
+            "return_status": self.return_status_label,
             "has_qr": bool(self.qr_token and self.is_approved),
         }
 

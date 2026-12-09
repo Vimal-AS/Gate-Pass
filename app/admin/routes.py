@@ -20,7 +20,12 @@ from app.auth.forms import DEPARTMENTS
 from app.extensions import db
 from app.models import ActivityLog, GatePass, utc_now
 from app.utils.decorators import admin_required
-from app.utils.notifications import notify_student_decision, record_activity
+from app.utils.notifications import (
+    check_and_dispatch_overdue_alerts,
+    notify_student_decision,
+    notify_student_returned,
+    record_activity,
+)
 from app.utils.qr import generate_qr_image
 from app.utils.tokens import generate_pass_token
 
@@ -73,6 +78,12 @@ def _build_filtered_query():
 
     if status in GatePass.VALID_STATUSES:
         query = query.filter(GatePass.status == status)
+    elif status == "Overdue":
+        query = query.filter(
+            GatePass.status == GatePass.STATUS_APPROVED,
+            GatePass.is_used.is_(True),
+            GatePass.returned_at.is_(None),
+        )
 
     if dept and dept != "All":
         query = query.filter(GatePass.department == dept)
@@ -90,14 +101,25 @@ def _build_filtered_query():
 @admin_bp.route("/dashboard")
 @admin_required
 def dashboard():
+    check_and_dispatch_overdue_alerts()
     query, filters = _build_filtered_query()
     passes = query.order_by(GatePass.created_at.desc()).all()
+    if filters["status"] == "Overdue":
+        passes = [p for p in passes if p.is_overdue]
+
+    open_out = GatePass.query.filter(
+        GatePass.status == GatePass.STATUS_APPROVED,
+        GatePass.is_used.is_(True),
+        GatePass.returned_at.is_(None),
+    ).all()
+    overdue_count = sum(1 for p in open_out if p.is_overdue)
 
     stats = {
         "total": GatePass.query.count(),
         "pending": GatePass.query.filter_by(status=GatePass.STATUS_PENDING).count(),
         "approved": GatePass.query.filter_by(status=GatePass.STATUS_APPROVED).count(),
         "rejected": GatePass.query.filter_by(status=GatePass.STATUS_REJECTED).count(),
+        "overdue": overdue_count,
     }
 
     departments = [d[0] for d in DEPARTMENTS]
@@ -227,11 +249,56 @@ def reject_pass(pass_id: int):
     return redirect(_safe_referrer_or_dashboard())
 
 
+@admin_bp.route("/passes/<int:pass_id>/mark-returned", methods=["POST"])
+@admin_required
+def mark_returned(pass_id: int):
+    gate_pass = db.get_or_404(GatePass, pass_id)
+    if not gate_pass.is_approved or not gate_pass.is_used:
+        msg = f"Pass {gate_pass.pass_code} has not exited the campus yet."
+        if _wants_json():
+            return jsonify({"ok": False, "message": msg}), 400
+        flash(msg, "warning")
+        return redirect(_safe_referrer_or_dashboard())
+
+    if gate_pass.is_returned:
+        msg = f"Return already recorded for {gate_pass.pass_code}."
+        if _wants_json():
+            return jsonify({"ok": False, "message": msg}), 409
+        flash(msg, "info")
+        return redirect(_safe_referrer_or_dashboard())
+
+    was_overdue = gate_pass.is_overdue
+    gate_pass.returned_at = utc_now()
+    notify_student_returned(gate_pass, was_overdue=was_overdue)
+    record_activity(
+        current_user.id,
+        "RETURN_RECORDED",
+        "GatePass",
+        gate_pass.id,
+        f"Marked {gate_pass.pass_code} returned ({'overdue' if was_overdue else 'on time'})",
+    )
+    db.session.commit()
+
+    if _wants_json():
+        return jsonify(
+            {
+                "ok": True,
+                "message": f"Return recorded for {gate_pass.pass_code}.",
+                "pass": gate_pass.to_summary_dict(),
+            }
+        )
+
+    flash(f"Return recorded for {gate_pass.pass_code}.", "success")
+    return redirect(_safe_referrer_or_dashboard())
+
+
 @admin_bp.route("/passes/export")
 @admin_required
 def export_csv():
-    query, _ = _build_filtered_query()
+    query, filters = _build_filtered_query()
     passes = query.order_by(GatePass.created_at.desc()).all()
+    if filters["status"] == "Overdue":
+        passes = [p for p in passes if p.is_overdue]
 
     output = io.StringIO()
     writer = csv.writer(output)
@@ -242,10 +309,14 @@ def export_csv():
             "Register Number",
             "Department",
             "Leaving Date",
+            "Out Time",
+            "Expected Return",
             "Reason",
             "Status",
             "Admin Remark",
             "Gate Scanned",
+            "Return Status",
+            "Returned At (UTC)",
             "Created At (UTC)",
         ]
     )
@@ -257,10 +328,14 @@ def export_csv():
                 _sanitize_csv_cell(p.register_number),
                 _sanitize_csv_cell(p.department),
                 p.leaving_date.isoformat(),
+                p.leaving_time.strftime("%H:%M") if p.leaving_time else "",
+                p.expected_return_time.strftime("%H:%M") if p.expected_return_time else "",
                 _sanitize_csv_cell(p.reason),
                 p.status,
                 _sanitize_csv_cell(p.admin_remark),
                 "Yes" if p.is_used else "No",
+                p.return_status_label,
+                p.returned_at.strftime("%Y-%m-%d %H:%M:%S") if p.returned_at else "",
                 p.created_at.strftime("%Y-%m-%d %H:%M:%S"),
             ]
         )

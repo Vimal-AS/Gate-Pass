@@ -2,9 +2,31 @@ from datetime import date
 import os
 from flask import Flask, jsonify, render_template, request
 from flask_login import current_user
+from sqlalchemy import text
 
 from config import CONFIG_MAP
 from app.extensions import csrf, db, limiter, login_manager
+
+
+def _ensure_sqlite_columns() -> None:
+    """Safely add new columns to existing SQLite tables without requiring manual migrations."""
+    if db.engine.dialect.name != "sqlite":
+        return
+    rows = db.session.execute(text("PRAGMA table_info(gate_passes)")).fetchall()
+    existing = {row[1] for row in rows}
+    migrations = {
+        "leaving_time": "TIME",
+        "expected_return_time": "TIME",
+        "returned_at": "DATETIME",
+        "overdue_notified_at": "DATETIME",
+    }
+    added = False
+    for col_name, col_type in migrations.items():
+        if col_name not in existing:
+            db.session.execute(text(f"ALTER TABLE gate_passes ADD COLUMN {col_name} {col_type}"))
+            added = True
+    if added:
+        db.session.commit()
 
 
 def create_app(config_name: str | None = None) -> Flask:
@@ -40,6 +62,7 @@ def create_app(config_name: str | None = None) -> Flask:
     with app.app_context():
         from app import models  # noqa: F401
         db.create_all()
+        _ensure_sqlite_columns()
 
     @app.context_processor
     def inject_globals():

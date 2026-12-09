@@ -104,6 +104,16 @@
           allValid = false;
         }
 
+        const outTime = form.querySelector('input[name="leaving_time"]');
+        const retTime = form.querySelector('input[name="expected_return_time"]');
+        if (outTime && retTime && outTime.value && retTime.value && retTime.value <= outTime.value) {
+          showFieldError(
+            retTime.closest('.field-group'),
+            'Expected return time must be later than out-time.'
+          );
+          allValid = false;
+        }
+
         if (!allValid) {
           e.preventDefault();
           return;

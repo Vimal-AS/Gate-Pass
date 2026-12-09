@@ -44,6 +44,30 @@
           <div class="detail-kv__label">Date of Leaving</div>
           <div class="detail-kv__val">{{ gate_pass.leaving_date.strftime('%B %d, %Y') }}</div>
         </div>
+        {% if gate_pass.leaving_time or gate_pass.expected_return_time %}
+        <div>
+          <div class="detail-kv__label">Out / Return Window</div>
+          <div class="detail-kv__val mono">
+            {{ gate_pass.leaving_time.strftime('%H:%M') if gate_pass.leaving_time else '--:--' }}
+            &rarr;
+            {{ gate_pass.expected_return_time.strftime('%H:%M') if gate_pass.expected_return_time else '--:--' }}
+          </div>
+        </div>
+        <div>
+          <div class="detail-kv__label">Campus Return Status</div>
+          <div class="detail-kv__val">
+            {% if gate_pass.is_overdue %}
+              <span style="color:var(--status-rejected);">Overdue — Please return to gate</span>
+            {% elif gate_pass.is_returned %}
+              <span style="color:var(--status-approved);">Returned ({{ gate_pass.returned_at.strftime('%H:%M UTC') }})</span>
+            {% elif gate_pass.is_used %}
+              <span style="color:var(--status-info);">Out of Campus</span>
+            {% else %}
+              {{ gate_pass.return_status_label }}
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
       </div>
 
       <div>

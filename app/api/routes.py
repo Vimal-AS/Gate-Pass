@@ -1,11 +1,15 @@
-from datetime import date
+from datetime import date, datetime
 from flask import Blueprint, abort, jsonify, request
 from flask_login import current_user, login_required
 
 from app.extensions import db
 from app.models import GatePass, Notification, utc_now
 from app.utils.decorators import admin_required
-from app.utils.notifications import record_activity
+from app.utils.notifications import (
+    check_and_dispatch_overdue_alerts,
+    notify_student_returned,
+    record_activity,
+)
 from app.utils.tokens import verify_pass_token
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -19,6 +23,7 @@ def health():
 @api_bp.route("/notifications", methods=["GET"])
 @login_required
 def list_notifications():
+    check_and_dispatch_overdue_alerts()
     limit = min(max(request.args.get("limit", 15, type=int), 1), 50)
     items = (
         Notification.query.filter_by(user_id=current_user.id)
@@ -61,9 +66,15 @@ def mark_all_notifications_read():
 @api_bp.route("/gate/verify", methods=["POST"])
 @admin_required
 def verify_gate_qr():
-    """Validate a scanned QR token and mark the gate pass as USED (prevents replay)."""
+    """
+    Validate a scanned QR token for either campus EXIT (check-out) or RETURN (check-in).
+    Prevents exit replay and duplicate return scans.
+    """
     payload_data = request.get_json(silent=True) or {}
     token = (payload_data.get("token") or "").strip()
+    mode = (payload_data.get("mode") or "exit").strip().lower()
+    if mode not in ("exit", "return"):
+        mode = "exit"
 
     is_sig_valid, decoded, err_msg = verify_pass_token(token)
     if not is_sig_valid:
@@ -92,6 +103,61 @@ def verify_gate_qr():
                 }
             ),
             400,
+        )
+
+    if mode == "return":
+        if not gate_pass.is_used:
+            return (
+                jsonify(
+                    {
+                        "valid": False,
+                        "status": "NOT_EXITED_YET",
+                        "message": f"Pass {gate_pass.pass_code} has not been scanned at the exit gate yet.",
+                        "pass": gate_pass.to_summary_dict(),
+                    }
+                ),
+                400,
+            )
+        if gate_pass.is_returned:
+            return (
+                jsonify(
+                    {
+                        "valid": False,
+                        "status": "ALREADY_RETURNED",
+                        "message": (
+                            f"Return already logged for {gate_pass.pass_code} at "
+                            f"{gate_pass.returned_at.strftime('%H:%M:%S')} UTC."
+                        ),
+                        "pass": gate_pass.to_summary_dict(),
+                    }
+                ),
+                409,
+            )
+
+        was_overdue = datetime.now() > gate_pass.expected_return_dt
+        gate_pass.returned_at = utc_now()
+        notify_student_returned(gate_pass, was_overdue=was_overdue)
+        record_activity(
+            current_user.id,
+            "GATE_RETURNED",
+            "GatePass",
+            gate_pass.id,
+            f"Return verified for {gate_pass.pass_code} ({'LATE' if was_overdue else 'ON_TIME'})",
+        )
+        db.session.commit()
+
+        return jsonify(
+            {
+                "valid": True,
+                "status": "RETURN_RECORDED",
+                "was_overdue": was_overdue,
+                "message": (
+                    f"Late return logged for {gate_pass.applicant_name}."
+                    if was_overdue
+                    else f"On-time return verified for {gate_pass.applicant_name}."
+                ),
+                "pass": gate_pass.to_summary_dict(),
+            }
         )
 
     today = date.today()

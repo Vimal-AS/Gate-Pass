@@ -75,8 +75,15 @@
           grid.appendChild(createKV('Register No', pass.register_number, true));
           grid.appendChild(createKV('Department', pass.department));
           grid.appendChild(createKV('Leaving Date', pass.leaving_date));
+          grid.appendChild(
+            createKV(
+              'Out / Return',
+              `${pass.leaving_time || '--:--'} → ${pass.expected_return_time || '--:--'}`,
+              true
+            )
+          );
           grid.appendChild(createKV('Status', pass.status));
-          grid.appendChild(createKV('Gate Used', pass.is_used ? 'Yes' : 'No'));
+          grid.appendChild(createKV('Return Status', pass.return_status));
           drawerBody.appendChild(grid);
 
           const reasonWrap = document.createElement('div');
@@ -172,11 +179,38 @@
             form.appendChild(actions);
             drawerBody.appendChild(form);
           } else {
+            const actionWrap = document.createElement('div');
+            actionWrap.style.display = 'flex';
+            actionWrap.style.gap = '10px';
+            actionWrap.style.flexWrap = 'wrap';
+
             const link = document.createElement('a');
             link.href = `/admin/passes/${pass.id}`;
             link.className = 'btn btn--ghost';
             link.textContent = 'Open Full Detail Page';
-            drawerBody.appendChild(link);
+            actionWrap.appendChild(link);
+
+            if (pass.status === 'Approved' && pass.is_used && !pass.is_returned) {
+              const retBtn = document.createElement('button');
+              retBtn.type = 'button';
+              retBtn.className = 'btn btn--primary';
+              retBtn.textContent = 'Mark Returned';
+              retBtn.addEventListener('click', async () => {
+                retBtn.disabled = true;
+                const r = await fetch(`/admin/passes/${pass.id}/mark-returned`, {
+                  method: 'POST',
+                  headers: {
+                    'X-CSRFToken': getCsrfToken(),
+                    Accept: 'application/json',
+                  },
+                  credentials: 'same-origin',
+                });
+                if (r.ok) window.location.reload();
+              });
+              actionWrap.appendChild(retBtn);
+            }
+
+            drawerBody.appendChild(actionWrap);
           }
         } catch (err) {
           drawerBody.textContent = 'Could not load pass details.';

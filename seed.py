@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from app import create_app
 from app.extensions import db
 from app.models import GatePass, Notification, User
@@ -53,6 +53,8 @@ def seed_database():
                 department=student.department,
                 reason="Dental appointment at City General Hospital with parent permission.",
                 leaving_date=today,
+                leaving_time=time(10, 30),
+                expected_return_time=time(16, 30),
                 status=GatePass.STATUS_APPROVED,
                 admin_remark="Verified parent confirmation. Valid for today's exit.",
                 reviewed_by=admin.id,
@@ -73,6 +75,8 @@ def seed_database():
                 department=student.department,
                 reason="Attending inter-collegiate hackathon briefing at Tech Park.",
                 leaving_date=today + timedelta(days=1),
+                leaving_time=time(9, 0),
+                expected_return_time=time(18, 0),
                 status=GatePass.STATUS_PENDING,
             )
             db.session.add(pending_pass)

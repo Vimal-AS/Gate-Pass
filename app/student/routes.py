@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from pathlib import Path
 from flask import (
     Blueprint,
@@ -58,6 +58,8 @@ def apply():
         if current_user.department:
             form.department.data = current_user.department
         form.leaving_date.data = date.today()
+        form.leaving_time.data = time(10, 0)
+        form.expected_return_time.data = time(17, 0)
 
     if form.validate_on_submit():
         clean_reason = " ".join(form.reason.data.strip().split())
@@ -81,6 +83,8 @@ def apply():
             department=form.department.data.strip(),
             reason=clean_reason,
             leaving_date=form.leaving_date.data,
+            leaving_time=form.leaving_time.data,
+            expected_return_time=form.expected_return_time.data,
             status=GatePass.STATUS_PENDING,
         )
         db.session.add(gate_pass)

@@ -69,8 +69,23 @@
             {{ p.reason }}
           </div>
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.82rem;color:var(--text-muted);">
-            <span>Leaving: <strong>{{ p.leaving_date.strftime('%b %d, %Y') }}</strong></span>
-            <span>Applied: {{ p.created_at.strftime('%b %d, %H:%M') }}</span>
+            <span>
+              Leaving: <strong>{{ p.leaving_date.strftime('%b %d, %Y') }}</strong>
+              {% if p.leaving_time and p.expected_return_time %}
+                &middot; <span class="mono">{{ p.leaving_time.strftime('%H:%M') }}–{{ p.expected_return_time.strftime('%H:%M') }}</span>
+              {% endif %}
+            </span>
+            <span>
+              {% if p.is_overdue %}
+                <strong style="color:var(--status-rejected);">OVERDUE RETURN</strong>
+              {% elif p.is_returned %}
+                <strong style="color:var(--status-approved);">Returned</strong>
+              {% elif p.is_used %}
+                <strong style="color:var(--status-info);">Out of Campus</strong>
+              {% else %}
+                Applied: {{ p.created_at.strftime('%b %d, %H:%M') }}
+              {% endif %}
+            </span>
           </div>
           {% if p.admin_remark %}
             <div style="font-size:0.84rem;color:var(--text-secondary);padding:10px 12px;border-radius:10px;background:var(--bg-subtle);">

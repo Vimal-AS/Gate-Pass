@@ -34,6 +34,8 @@
 
   const verifyToken = async (token) => {
     if (!token) return;
+    const modeInput = document.getElementById('scanModeInput');
+    const mode = modeInput ? modeInput.value : 'exit';
     try {
       const res = await fetch('/api/gate/verify', {
         method: 'POST',
@@ -42,7 +44,7 @@
           'X-CSRFToken': getCsrfToken(),
           Accept: 'application/json',
         },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({ token, mode }),
         credentials: 'same-origin',
       });
       const data = await res.json();
@@ -53,6 +55,19 @@
   };
 
   document.addEventListener('DOMContentLoaded', () => {
+    const modeInput = document.getElementById('scanModeInput');
+    document.querySelectorAll('.js-scan-mode').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-mode') || 'exit';
+        if (modeInput) modeInput.value = mode;
+        document.querySelectorAll('.js-scan-mode').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('btn--primary', active);
+          b.classList.toggle('btn--ghost', !active);
+        });
+      });
+    });
+
     const form = document.getElementById('manualVerifyForm');
     const input = document.getElementById('manualTokenInput');
     if (form && input) {

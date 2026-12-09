@@ -15,6 +15,15 @@
   </div>
 
   <div style="display:grid;grid-template-columns:1fr;gap:20px;">
+    <section class="glass-card glass-card--padded" style="text-align:center;">
+      <div class="field-label" style="margin-bottom:10px;">Scanner Mode</div>
+      <div style="display:inline-flex;gap:8px;padding:5px;border-radius:999px;background:var(--bg-subtle);border:1px solid var(--border-hairline);">
+        <button type="button" class="btn btn--primary btn--sm js-scan-mode" data-mode="exit">Exit Gate (Check-Out)</button>
+        <button type="button" class="btn btn--ghost btn--sm js-scan-mode" data-mode="return">Return Gate (Check-In)</button>
+      </div>
+      <input type="hidden" id="scanModeInput" value="exit">
+    </section>
+
     <section class="glass-card glass-card--padded">
       <div id="qrReader" style="width:100%;max-width:440px;margin:0 auto 16px;border-radius:14px;overflow:hidden;"></div>
       <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">

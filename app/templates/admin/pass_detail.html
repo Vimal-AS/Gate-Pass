@@ -38,12 +38,20 @@
         <div class="detail-kv__val">{{ gate_pass.leaving_date.strftime('%B %d, %Y') }}</div>
       </div>
       <div>
+        <div class="detail-kv__label">Out / Expected Return</div>
+        <div class="detail-kv__val mono">
+          {{ gate_pass.leaving_time.strftime('%H:%M') if gate_pass.leaving_time else '--:--' }}
+          &rarr;
+          {{ gate_pass.expected_return_time.strftime('%H:%M') if gate_pass.expected_return_time else '--:--' }}
+        </div>
+      </div>
+      <div>
         <div class="detail-kv__label">Student Email</div>
         <div class="detail-kv__val">{{ gate_pass.student.email if gate_pass.student else '-' }}</div>
       </div>
       <div>
-        <div class="detail-kv__label">Gate Scan Status</div>
-        <div class="detail-kv__val">{{ 'Used at ' + gate_pass.used_at.strftime('%H:%M UTC') if gate_pass.is_used else 'Not yet scanned' }}</div>
+        <div class="detail-kv__label">Gate &amp; Return Status</div>
+        <div class="detail-kv__val">{{ gate_pass.return_status_label }}</div>
       </div>
     </div>
 
@@ -77,6 +85,12 @@
         <div class="detail-kv__label">Admin Decision Remark</div>
         <div>{{ gate_pass.admin_remark or 'No remark recorded.' }}</div>
       </div>
+      {% if gate_pass.is_approved and gate_pass.is_used and not gate_pass.is_returned %}
+        <form method="POST" action="{{ url_for('admin.mark_returned', pass_id=gate_pass.id) }}" style="margin-top:16px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn--primary">Record Student Return Now</button>
+        </form>
+      {% endif %}
       {% if gate_pass.is_approved and gate_pass.qr_image_filename %}
         <div style="margin-top:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
           <div class="qr-stage" style="padding:10px;">

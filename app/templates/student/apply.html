@@ -46,6 +46,21 @@
         </div>
       </div>
 
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;">
+        <div class="field-group {% if form.leaving_time.errors %}has-error{% endif %}">
+          <label class="field-label" for="{{ form.leaving_time.id }}">{{ form.leaving_time.label.text }}</label>
+          {{ form.leaving_time(class="field-control mono", type="time", required=true) }}
+          {% for err in form.leaving_time.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="field-group {% if form.expected_return_time.errors %}has-error{% endif %}">
+          <label class="field-label" for="{{ form.expected_return_time.id }}">{{ form.expected_return_time.label.text }}</label>
+          {{ form.expected_return_time(class="field-control mono", type="time", required=true) }}
+          <div class="field-hint"><span>Overdue alert triggers if return is missed.</span></div>
+          {% for err in form.expected_return_time.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+      </div>
+
       <div class="field-group {% if form.reason.errors %}has-error{% endif %}">
         <label class="field-label" for="{{ form.reason.id }}">{{ form.reason.label.text }}</label>
         {{ form.reason(class="field-control", placeholder="Clearly state your destination, purpose, and expected return...", minlength="10", maxlength="500", required=true, data_char_counter="reasonCounter") }}

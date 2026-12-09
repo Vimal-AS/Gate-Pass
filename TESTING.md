@@ -10,9 +10,9 @@ Run the full suite from `smartgate/`:
 
 ### Coverage Summary
 - **Authentication & Role Isolation (`tests/test_auth.py`)**: Student registration, duplicate email/register number rejection, student vs admin login isolation, `@student_required` and `@admin_required` 403 enforcement.
-- **Pass Lifecycle & Validation (`tests/test_passes.py`)**: Past-date rejection, short/whitespace-only reason rejection, admin notification on application, QR generated *only* after approval, idempotent 409 block on double-approve, PNG download, rejection without QR creation.
+- **Pass Lifecycle & Validation (`tests/test_passes.py`)**: Past-date rejection, short/whitespace-only reason rejection, `expected_return_time <= leaving_time` rejection, admin notification on application, QR generated *only* after approval, idempotent 409 block on double-approve, PNG download, rejection without QR creation.
 - **Security & IDOR (`tests/test_security.py`)**: Cross-student IDOR blocked on `/student/pass/<id>`, `/student/pass/<id>/download-qr`, and `/api/notifications/<id>/read`; XSS payload escaping; SQL injection resilience on search; zero-PII signed QR payload verification & tamper rejection.
-- **Notifications, Gate Scanner & CSV (`tests/test_api_and_gate.py`)**: Notification polling & mark-all-read, gate QR verification, single-use replay prevention (`409 ALREADY_USED`), expired & future-dated token rejection, CSV formula-injection neutralization.
+- **Notifications, Gate Scanner, Return & Overdue (`tests/test_api_and_gate.py`)**: Notification polling & mark-all-read, Exit & Return gate QR verification, single-use replay prevention (`409 ALREADY_USED` / `409 ALREADY_RETURNED`), expired & future-dated token rejection, automatic overdue return alert dispatch, admin `mark-returned`, and CSV formula-injection neutralization.
 
 ---
 

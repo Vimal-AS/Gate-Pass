@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 from flask_wtf import FlaskForm
-from wtforms import DateField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms import DateField, SelectField, StringField, SubmitField, TextAreaField, TimeField
 from wtforms.validators import DataRequired, Length, Regexp, ValidationError
 
 from app.auth.forms import DEPARTMENTS
@@ -41,6 +41,16 @@ class GatePassApplicationForm(FlaskForm):
         format="%Y-%m-%d",
         validators=[DataRequired(message="Leaving date is required.")],
     )
+    leaving_time = TimeField(
+        "Out-Time",
+        format="%H:%M",
+        validators=[DataRequired(message="Planned out-time is required.")],
+    )
+    expected_return_time = TimeField(
+        "Expected Return Time",
+        format="%H:%M",
+        validators=[DataRequired(message="Expected return time is required.")],
+    )
     reason = TextAreaField(
         "Reason for Leaving",
         filters=[_strip],
@@ -63,3 +73,9 @@ class GatePassApplicationForm(FlaskForm):
             raise ValidationError("Leaving date cannot be in the past.")
         if field.data > today + timedelta(days=30):
             raise ValidationError("Gate pass can only be requested up to 30 days in advance.")
+
+    def validate_expected_return_time(self, field):
+        if field.data is None or self.leaving_time.data is None:
+            return
+        if field.data <= self.leaving_time.data:
+            raise ValidationError("Expected return time must be later than out-time.")
