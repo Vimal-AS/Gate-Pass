@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}429 — Rate Limited{% endblock %}
+{% block content %}
+<div class="glass-card glass-card--padded empty-state" style="max-width:620px;margin:2rem auto;">
+  <i data-lucide="timer-reset" class="empty-state__art" style="color:var(--status-pending);"></i>
+  <div class="mono" style="color:var(--status-pending);font-weight:700;">ERROR 429</div>
+  <h1>{{ title }}</h1>
+  <p style="color:var(--text-secondary);margin:0;">{{ message }}</p>
+  <a href="{{ url_for('main.landing') }}" class="btn btn--primary">Back to Safety</a>
+</div>
+{% endblock %}

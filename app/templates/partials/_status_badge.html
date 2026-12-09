@@ -1,0 +1,13 @@
+{% macro render_status_badge(status) %}
+  {% set s = status|lower %}
+  <span class="status-badge status-badge--{{ s }}">
+    {% if s == 'pending' %}
+      <span class="status-dot" aria-hidden="true"></span>
+    {% elif s == 'approved' %}
+      <i data-lucide="check-circle-2" style="width:14px;height:14px;" aria-hidden="true"></i>
+    {% else %}
+      <i data-lucide="x-circle" style="width:14px;height:14px;" aria-hidden="true"></i>
+    {% endif %}
+    <span>{{ status }}</span>
+  </span>
+{% endmacro %}

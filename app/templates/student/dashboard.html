@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "partials/_status_badge.html" import render_status_badge %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div style="font-size:0.8rem;color:var(--accent-cyan);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">
+      {{ current_user.register_number }} &middot; {{ current_user.department }}
+    </div>
+    <h1 style="margin-top:4px;">Hello, {{ current_user.name }}</h1>
+  </div>
+  <a href="{{ url_for('student.apply') }}" class="btn btn--primary" data-magnetic>
+    <i data-lucide="plus" style="width:17px;height:17px;"></i>
+    <span>Apply for Gate Pass</span>
+  </a>
+</div>
+
+<section class="stats-grid">
+  <div class="glass-card stat-card gs-reveal">
+    <div class="stat-card__top"><span>Total Passes</span><i data-lucide="layers" style="width:16px;height:16px;"></i></div>
+    <div class="stat-card__value" data-countup="{{ stats.total }}">{{ stats.total }}</div>
+  </div>
+  <div class="glass-card stat-card gs-reveal">
+    <div class="stat-card__top"><span>Pending</span><i data-lucide="clock" style="width:16px;height:16px;color:var(--status-pending);"></i></div>
+    <div class="stat-card__value" style="color:var(--status-pending);" data-countup="{{ stats.pending }}">{{ stats.pending }}</div>
+  </div>
+  <div class="glass-card stat-card gs-reveal">
+    <div class="stat-card__top"><span>Approved</span><i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--status-approved);"></i></div>
+    <div class="stat-card__value" style="color:var(--status-approved);" data-countup="{{ stats.approved }}">{{ stats.approved }}</div>
+  </div>
+  <div class="glass-card stat-card gs-reveal">
+    <div class="stat-card__top"><span>Rejected</span><i data-lucide="x-circle" style="width:16px;height:16px;color:var(--status-rejected);"></i></div>
+    <div class="stat-card__value" style="color:var(--status-rejected);" data-countup="{{ stats.rejected }}">{{ stats.rejected }}</div>
+  </div>
+</section>
+
+{% if active_pass %}
+<section class="glass-card glass-card--padded gs-reveal" style="margin-bottom:var(--space-8);border-color:rgba(16,185,129,0.4);">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+    <div>
+      <span class="status-badge status-badge--approved" style="margin-bottom:8px;">Active QR Ready</span>
+      <h2 style="font-size:var(--text-xl);">Pass <span class="mono">{{ active_pass.pass_code }}</span></h2>
+      <p style="color:var(--text-secondary);margin:4px 0 0;">Valid on {{ active_pass.leaving_date.strftime('%B %d, %Y') }} &middot; {{ active_pass.reason[:90] }}{% if active_pass.reason|length > 90 %}...{% endif %}</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="{{ url_for('student.pass_response', pass_id=active_pass.id) }}" class="btn btn--primary">View Digital QR Pass</a>
+      <a href="{{ url_for('student.download_qr', pass_id=active_pass.id) }}" class="btn btn--ghost">Download PNG</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section>
+  <h2 style="font-size:var(--text-xl);margin-bottom:var(--space-4);">Application History</h2>
+  {% if passes %}
+    <div class="pass-list-grid">
+      {% for p in passes %}
+        <article class="glass-card pass-card gs-reveal" data-tilt>
+          <div class="tilt-glare"></div>
+          <div class="pass-card__head">
+            <span class="mono" style="font-weight:700;color:var(--accent-cyan);">{{ p.pass_code }}</span>
+            {{ render_status_badge(p.status) }}
+          </div>
+          <div style="font-size:0.95rem;color:var(--text-primary);font-weight:500;">
+            {{ p.reason }}
+          </div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.82rem;color:var(--text-muted);">
+            <span>Leaving: <strong>{{ p.leaving_date.strftime('%b %d, %Y') }}</strong></span>
+            <span>Applied: {{ p.created_at.strftime('%b %d, %H:%M') }}</span>
+          </div>
+          {% if p.admin_remark %}
+            <div style="font-size:0.84rem;color:var(--text-secondary);padding:10px 12px;border-radius:10px;background:var(--bg-subtle);">
+              <strong>Remark:</strong> {{ p.admin_remark }}
+            </div>
+          {% endif %}
+          <div style="display:flex;gap:10px;margin-top:auto;">
+            <a href="{{ url_for('student.pass_response', pass_id=p.id) }}" class="btn btn--ghost btn--sm">Open Response Page</a>
+            {% if p.is_approved %}
+              <a href="{{ url_for('student.download_qr', pass_id=p.id) }}" class="btn btn--primary btn--sm">Download QR</a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="glass-card empty-state">
+      <i data-lucide="ticket" class="empty-state__art"></i>
+      <h3>No gate pass requests yet</h3>
+      <p style="color:var(--text-muted);margin:0;">Submit your first request in seconds and track approval live.</p>
+      <a href="{{ url_for('student.apply') }}" class="btn btn--primary">Create First Application</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

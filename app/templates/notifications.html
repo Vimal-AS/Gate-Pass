@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Notifications</h1>
+    <p style="color:var(--text-secondary);margin:6px 0 0;">
+      Real-time updates for your gate pass workflow ({{ unread_count }} unread).
+    </p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{{ url_for('main.notifications_page', filter='all') }}" class="btn {% if filter_mode != 'unread' %}btn--primary{% else %}btn--ghost{% endif %} btn--sm">All</a>
+    <a href="{{ url_for('main.notifications_page', filter='unread') }}" class="btn {% if filter_mode == 'unread' %}btn--primary{% else %}btn--ghost{% endif %} btn--sm">Unread</a>
+    <button type="button" class="btn btn--ghost btn--sm" id="pageMarkAllReadBtn">Mark All Read</button>
+  </div>
+</div>
+
+<div class="glass-card">
+  {% if notifications %}
+    <div>
+      {% for n in notifications %}
+        <div class="notif-item {% if not n.is_read %}is-unread{% endif %}" data-notif-id="{{ n.id }}">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;">
+            <strong>{{ n.title }}</strong>
+            <span style="font-size:0.78rem;color:var(--text-muted);">{{ n.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+          </div>
+          <p style="margin:4px 0 8px;color:var(--text-secondary);font-size:0.9rem;">{{ n.message }}</p>
+          <div style="display:flex;gap:10px;align-items:center;">
+            {% if n.link %}
+              <a href="{{ n.link }}" class="btn btn--ghost btn--sm">Open Details</a>
+            {% endif %}
+            {% if not n.is_read %}
+              <button type="button" class="btn btn--ghost btn--sm js-mark-one-read" data-id="{{ n.id }}">Mark Read</button>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i data-lucide="bell-off" class="empty-state__art"></i>
+      <h3>You're all caught up</h3>
+      <p style="color:var(--text-muted);margin:0;">No notifications match this filter right now.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

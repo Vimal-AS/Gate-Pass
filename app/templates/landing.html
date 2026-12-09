@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}SmartGate{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/landing.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="hero-grid">
+  <div>
+    <div class="hero-eyebrow gs-reveal">
+      <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+      <span>Zero Paperwork &middot; Signed QR Passes</span>
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line-mask"><span class="line-inner gs-hero-line">Campus Exit Passes,</span></span>
+      <span class="line-mask"><span class="line-inner gs-hero-line"><span class="text-gradient">Cryptographically Verified.</span></span></span>
+    </h1>
+
+    <p class="hero-lead gs-reveal">
+      SmartGate replaces paper gate slips with instant online applications, warden review workflows,
+      real-time alerts, and tamper-proof QR passes scoped strictly to your approved date of leaving.
+    </p>
+
+    <div class="hero-cta-row gs-reveal">
+      {% if current_user.is_authenticated %}
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin.dashboard') }}" class="btn btn--primary" data-magnetic>
+            <span>Open Admin Console</span>
+            <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
+          </a>
+          <a href="{{ url_for('main.gate_scanner') }}" class="btn btn--ghost">Launch Gate Scanner</a>
+        {% else %}
+          <a href="{{ url_for('student.apply') }}" class="btn btn--primary" data-magnetic>
+            <span>Request Gate Pass</span>
+            <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
+          </a>
+          <a href="{{ url_for('student.dashboard') }}" class="btn btn--ghost">View My Passes</a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('auth.student_register') }}" class="btn btn--primary" data-magnetic>
+          <span>Apply for Gate Pass</span>
+          <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
+        </a>
+        <a href="{{ url_for('auth.student_login') }}" class="btn btn--ghost">Student Sign In</a>
+        <a href="{{ url_for('auth.admin_login') }}" class="btn btn--ghost">Admin Console</a>
+      {% endif %}
+    </div>
+
+    <div class="hero-metrics gs-reveal">
+      <div>
+        <div class="hero-metric__value text-gradient">HMAC</div>
+        <div class="hero-metric__label">Signed non-PII QR tokens</div>
+      </div>
+      <div>
+        <div class="hero-metric__value">&lt; 10s</div>
+        <div class="hero-metric__label">Live notification polling</div>
+      </div>
+      <div>
+        <div class="hero-metric__value">1-Day</div>
+        <div class="hero-metric__label">Date-locked pass expiry</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="pass-preview glass-card gs-reveal" data-tilt>
+      <div class="tilt-glare"></div>
+      <div class="pass-preview__head">
+        <div>
+          <div class="mono" style="font-size:0.78rem;color:#94a3b8;">PASS ID &middot; SG-2026-8F4A1C</div>
+          <strong style="font-size:1.1rem;">Digital Exit Authorization</strong>
+        </div>
+        <span class="status-badge status-badge--approved">
+          <i data-lucide="check-circle-2" style="width:14px;height:14px;"></i>
+          <span>Approved</span>
+        </span>
+      </div>
+
+      <div class="pass-preview__qr-box">
+        <div class="scan-beam" aria-hidden="true"></div>
+        <svg width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" style="color:#e2e8f0;" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"/>
+          <rect x="5.5" y="5.5" width="2" height="2" fill="currentColor"/>
+          <rect x="16.5" y="5.5" width="2" height="2" fill="currentColor"/>
+          <rect x="5.5" y="16.5" width="2" height="2" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:0.85rem;">
+        <div>
+          <div style="color:#94a3b8;font-size:0.72rem;text-transform:uppercase;">Verification</div>
+          <div class="mono" style="color:#38bdf8;">UUID + itsdangerous</div>
+        </div>
+        <div>
+          <div style="color:#94a3b8;font-size:0.72rem;text-transform:uppercase;">Replay Guard</div>
+          <div style="color:#10b981;font-weight:600;">Single-Use Exit Lock</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bento-section">
+  <div class="section-header gs-scroll-reveal">
+    <h2>Three steps from request to verified exit</h2>
+    <p style="color:var(--text-secondary);">
+      Designed for students on mobile, wardens on desktop, and security teams at the campus gate.
+    </p>
+  </div>
+
+  <div class="bento-grid">
+    <article class="glass-card glass-card--padded bento-span-7 gs-scroll-reveal" data-tilt>
+      <div class="tilt-glare"></div>
+      <div class="feature-icon"><i data-lucide="file-check-2"></i></div>
+      <h3 style="margin-bottom:8px;">1. Apply in under 30 seconds</h3>
+      <p style="color:var(--text-secondary);margin:0;">
+        Students submit their register number, department, leaving date, and reason with instant
+        client + server validation. Admins receive an in-app alert immediately.
+      </p>
+    </article>
+
+    <article class="glass-card glass-card--padded bento-span-5 gs-scroll-reveal" data-tilt>
+      <div class="tilt-glare"></div>
+      <div class="feature-icon"><i data-lucide="shield-alert"></i></div>
+      <h3 style="margin-bottom:8px;">2. Warden review &amp; remarks</h3>
+      <p style="color:var(--text-secondary);margin:0;">
+        Filter requests by status or department, inspect details in a slide-over drawer, and
+        approve or reject with a clear remark.
+      </p>
+    </article>
+
+    <article class="glass-card glass-card--padded bento-span-5 gs-scroll-reveal" data-tilt>
+      <div class="tilt-glare"></div>
+      <div class="feature-icon"><i data-lucide="qr-code"></i></div>
+      <h3 style="margin-bottom:8px;">3. Signed QR &amp; one-tap download</h3>
+      <p style="color:var(--text-secondary);margin:0;">
+        QR codes are minted <em>only</em> after approval, contain zero raw personal data, and
+        expire automatically after the leaving date.
+      </p>
+    </article>
+
+    <article class="glass-card glass-card--padded bento-span-7 gs-scroll-reveal" data-tilt>
+      <div class="tilt-glare"></div>
+      <div class="feature-icon"><i data-lucide="scan-line"></i></div>
+      <h3 style="margin-bottom:8px;">4. Built-in Gate Scanner &amp; Audit Trail</h3>
+      <p style="color:var(--text-secondary);margin:0;">
+        Gate security can scan the student's QR directly with a mobile camera via ngrok, verify the
+        HMAC signature, and lock the pass as USED to block duplicate exits.
+      </p>
+    </article>
+  </div>
+</section>
+{% endblock %}

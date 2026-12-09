@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}New Gate Pass Application{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div style="max-width:740px;margin-inline:auto;">
+  <div class="page-header">
+    <div>
+      <a href="{{ url_for('student.dashboard') }}" style="font-size:0.85rem;color:var(--accent-cyan);">&larr; Back to My Passes</a>
+      <h1 style="margin-top:6px;">Apply for Digital Gate Pass</h1>
+      <p style="color:var(--text-secondary);margin:6px 0 0;">Complete all fields accurately. QR passes are valid strictly on the approved leaving date.</p>
+    </div>
+  </div>
+
+  <section class="glass-card glass-card--padded gs-reveal">
+    <form method="POST" class="form-stack" data-validate-form novalidate>
+      {{ form.hidden_tag() }}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;">
+        <div class="field-group {% if form.applicant_name.errors %}has-error{% endif %}">
+          <label class="field-label" for="{{ form.applicant_name.id }}">{{ form.applicant_name.label.text }}</label>
+          {{ form.applicant_name(class="field-control", minlength="2", maxlength="100", required=true) }}
+          {% for err in form.applicant_name.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="field-group {% if form.register_number.errors %}has-error{% endif %}">
+          <label class="field-label" for="{{ form.register_number.id }}">{{ form.register_number.label.text }}</label>
+          {{ form.register_number(class="field-control mono", minlength="3", maxlength="32", required=true) }}
+          {% for err in form.register_number.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;">
+        <div class="field-group {% if form.department.errors %}has-error{% endif %}">
+          <label class="field-label" for="{{ form.department.id }}">{{ form.department.label.text }}</label>
+          {{ form.department(class="field-control", required=true) }}
+          {% for err in form.department.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <div class="field-group {% if form.leaving_date.errors %}has-error{% endif %}">
+          <label class="field-label" for="{{ form.leaving_date.id }}">{{ form.leaving_date.label.text }}</label>
+          {{ form.leaving_date(class="field-control", type="date", min=min_date, max=max_date, required=true) }}
+          <div class="field-hint"><span>No past dates allowed (up to 30 days ahead).</span></div>
+          {% for err in form.leaving_date.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="field-group {% if form.reason.errors %}has-error{% endif %}">
+        <label class="field-label" for="{{ form.reason.id }}">{{ form.reason.label.text }}</label>
+        {{ form.reason(class="field-control", placeholder="Clearly state your destination, purpose, and expected return...", minlength="10", maxlength="500", required=true, data_char_counter="reasonCounter") }}
+        <div class="field-hint">
+          <span>Minimum 10 characters</span>
+          <span id="reasonCounter" class="mono">0 / 500</span>
+        </div>
+        {% for err in form.reason.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding-top:8px;">
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn--ghost">Cancel</a>
+        <button type="submit" class="btn btn--primary" data-submit-btn>
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span>Submit Gate Pass Request</span>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/form-validation.js') }}" defer></script>
+{% endblock %}

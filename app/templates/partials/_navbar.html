@@ -1,0 +1,93 @@
+<header class="navbar">
+  <div class="container navbar__inner">
+    <a class="brand" href="{{ url_for('main.landing') }}" aria-label="SmartGate Home">
+      <span class="brand__mark" aria-hidden="true">
+        <i data-lucide="qr-code" style="width:20px;height:20px;"></i>
+      </span>
+      <span>SmartGate <span class="brand__tag">Pass</span></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a class="nav-link {% if request.endpoint == 'main.landing' %}is-active{% endif %}" href="{{ url_for('main.landing') }}">Home</a>
+      {% if current_user.is_authenticated %}
+        {% if current_user.is_student %}
+          <a class="nav-link {% if request.endpoint == 'student.dashboard' %}is-active{% endif %}" href="{{ url_for('student.dashboard') }}">My Passes</a>
+          <a class="nav-link {% if request.endpoint == 'student.apply' %}is-active{% endif %}" href="{{ url_for('student.apply') }}">Apply Now</a>
+        {% elif current_user.is_admin %}
+          <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}is-active{% endif %}" href="{{ url_for('admin.dashboard') }}">Admin Console</a>
+          <a class="nav-link {% if request.endpoint == 'main.gate_scanner' %}is-active{% endif %}" href="{{ url_for('main.gate_scanner') }}">Gate Scanner</a>
+          <a class="nav-link {% if request.endpoint == 'admin.activity_log' %}is-active{% endif %}" href="{{ url_for('admin.activity_log') }}">Audit Log</a>
+        {% endif %}
+      {% else %}
+        <a class="nav-link {% if request.endpoint == 'auth.student_login' %}is-active{% endif %}" href="{{ url_for('auth.student_login') }}">Student Portal</a>
+        <a class="nav-link {% if request.endpoint == 'auth.admin_login' %}is-active{% endif %}" href="{{ url_for('auth.admin_login') }}">Admin Portal</a>
+      {% endif %}
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="btn btn--icon" id="themeToggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+        <i data-lucide="sun" class="theme-icon-sun" style="width:18px;height:18px;display:none;"></i>
+        <i data-lucide="moon" class="theme-icon-moon" style="width:18px;height:18px;"></i>
+      </button>
+
+      {% if current_user.is_authenticated %}
+        <div class="notif-wrapper" id="notifWrapper">
+          <button type="button" class="btn btn--icon" id="notifBellBtn" aria-label="Notifications" aria-expanded="false" aria-controls="notifDropdown">
+            <i data-lucide="bell" style="width:18px;height:18px;"></i>
+            <span class="notif-badge {% if unread_notifications_count == 0 %}is-hidden{% endif %}" id="notifBadge">
+              {{ unread_notifications_count }}
+            </span>
+          </button>
+
+          <div class="notif-dropdown" id="notifDropdown" role="region" aria-label="Recent notifications">
+            <div class="notif-dropdown__head">
+              <strong style="font-size:0.85rem;">Notifications</strong>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn btn--ghost btn--sm" id="markAllReadBtn">Mark all read</button>
+                <a href="{{ url_for('main.notifications_page') }}" style="font-size:0.78rem;color:var(--accent-cyan);">View all</a>
+              </div>
+            </div>
+            <div class="notif-list" id="notifList">
+              <div style="padding:18px;text-align:center;color:var(--text-muted);font-size:0.85rem;">
+                Loading notifications...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn--ghost btn--sm" title="Sign out ({{ current_user.name }})">
+            <i data-lucide="log-out" style="width:15px;height:15px;"></i>
+            <span>Sign Out</span>
+          </button>
+        </form>
+      {% else %}
+        <a class="btn btn--primary btn--sm" href="{{ url_for('auth.student_register') }}">Get Pass</a>
+      {% endif %}
+
+      <button type="button" class="btn btn--icon mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open navigation menu" aria-expanded="false">
+        <i data-lucide="menu" style="width:18px;height:18px;"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav-panel" id="mobileNavPanel">
+    <a class="nav-link" href="{{ url_for('main.landing') }}">Home</a>
+    {% if current_user.is_authenticated %}
+      {% if current_user.is_student %}
+        <a class="nav-link" href="{{ url_for('student.dashboard') }}">My Passes</a>
+        <a class="nav-link" href="{{ url_for('student.apply') }}">Apply for Gate Pass</a>
+      {% elif current_user.is_admin %}
+        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Admin Console</a>
+        <a class="nav-link" href="{{ url_for('main.gate_scanner') }}">Gate Scanner</a>
+        <a class="nav-link" href="{{ url_for('admin.activity_log') }}">Audit Log</a>
+      {% endif %}
+      <a class="nav-link" href="{{ url_for('main.notifications_page') }}">Notifications</a>
+    {% else %}
+      <a class="nav-link" href="{{ url_for('auth.student_login') }}">Student Login</a>
+      <a class="nav-link" href="{{ url_for('auth.student_register') }}">Student Register</a>
+      <a class="nav-link" href="{{ url_for('auth.admin_login') }}">Admin Login</a>
+    {% endif %}
+  </div>
+</header>

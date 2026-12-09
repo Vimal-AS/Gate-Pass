@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}SmartGate{% endblock %} — Digital Campus Gate Pass</title>
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('smartgate-theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = saved || (prefersLight ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  {% block page_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--indigo"></div>
+    <div class="ambient-orb ambient-orb--cyan"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="cursor-follower" id="cursorFollower" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    {% include "partials/_navbar.html" %}
+    <main class="main-content page-transition" id="main-content">
+      <div class="container">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div>
+          <strong class="font-display">SmartGate</strong> &middot; Cryptographic QR Exit Management
+        </div>
+        <div>
+          &copy; {{ current_year }} SmartGate Campus Security &middot; Built with Flask &amp; HMAC Tokens
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  {% include "partials/_toasts.html" %}
+
+  <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/animations.js') }}" defer></script>
+  {% if current_user.is_authenticated %}
+  <script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script>
+  {% endif %}
+  {% block page_js %}{% endblock %}
+</body>
+</html>

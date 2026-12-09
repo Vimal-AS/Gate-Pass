@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}403 — Access Restricted{% endblock %}
+{% block content %}
+<div class="glass-card glass-card--padded empty-state" style="max-width:620px;margin:2rem auto;">
+  <i data-lucide="shield-ban" class="empty-state__art" style="color:var(--status-rejected);"></i>
+  <div class="mono" style="color:var(--status-rejected);font-weight:700;">ERROR 403</div>
+  <h1>{{ title }}</h1>
+  <p style="color:var(--text-secondary);margin:0;">{{ message }}</p>
+  <a href="{{ url_for('main.landing') }}" class="btn btn--primary">Return Home</a>
+</div>
+{% endblock %}

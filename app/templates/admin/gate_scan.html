@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Gate QR Scanner{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div style="max-width:780px;margin-inline:auto;">
+  <div class="page-header">
+    <div>
+      <a href="{{ url_for('admin.dashboard') }}" style="font-size:0.85rem;color:var(--accent-cyan);">&larr; Back to Admin Console</a>
+      <h1 style="margin-top:6px;">Campus Gate QR Scanner</h1>
+      <p style="color:var(--text-secondary);margin:6px 0 0;">Scan a student's SmartGate QR pass using the device camera or paste a signed token to verify exit and prevent reuse.</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr;gap:20px;">
+    <section class="glass-card glass-card--padded">
+      <div id="qrReader" style="width:100%;max-width:440px;margin:0 auto 16px;border-radius:14px;overflow:hidden;"></div>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+        <button type="button" class="btn btn--primary" id="startScannerBtn">Start Camera Scanner</button>
+        <button type="button" class="btn btn--ghost" id="stopScannerBtn" disabled>Stop Camera</button>
+      </div>
+    </section>
+
+    <section class="glass-card glass-card--padded">
+      <h2 style="font-size:var(--text-lg);margin-bottom:12px;">Manual Token Verification</h2>
+      <form id="manualVerifyForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" id="manualTokenInput" class="field-control mono" placeholder="Paste scanned QR token..." style="flex:1 1 260px;">
+        <button type="submit" class="btn btn--primary">Verify &amp; Mark Used</button>
+      </form>
+      <div id="scanResultBox" style="margin-top:18px;display:none;"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/gate-scanner.js') }}" defer></script>
+{% endblock %}

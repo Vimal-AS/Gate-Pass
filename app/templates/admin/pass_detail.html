@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "partials/_status_badge.html" import render_status_badge %}
+{% block title %}Inspect {{ gate_pass.pass_code }}{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/response.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="response-shell">
+  <div style="margin-bottom:20px;">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn--ghost btn--sm">&larr; Back to Admin Console</a>
+  </div>
+
+  <article class="glass-card glass-card--padded gs-reveal">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+      <div>
+        <div class="mono" style="color:var(--accent-cyan);font-weight:700;">{{ gate_pass.pass_code }}</div>
+        <h1 style="font-size:var(--text-xl);margin-top:4px;">Application Detail</h1>
+      </div>
+      {{ render_status_badge(gate_pass.status) }}
+    </div>
+
+    <div class="detail-kv-grid" style="margin-bottom:20px;">
+      <div>
+        <div class="detail-kv__label">Applicant Name</div>
+        <div class="detail-kv__val">{{ gate_pass.applicant_name }}</div>
+      </div>
+      <div>
+        <div class="detail-kv__label">Register Number</div>
+        <div class="detail-kv__val mono">{{ gate_pass.register_number }}</div>
+      </div>
+      <div>
+        <div class="detail-kv__label">Department</div>
+        <div class="detail-kv__val">{{ gate_pass.department }}</div>
+      </div>
+      <div>
+        <div class="detail-kv__label">Leaving Date</div>
+        <div class="detail-kv__val">{{ gate_pass.leaving_date.strftime('%B %d, %Y') }}</div>
+      </div>
+      <div>
+        <div class="detail-kv__label">Student Email</div>
+        <div class="detail-kv__val">{{ gate_pass.student.email if gate_pass.student else '-' }}</div>
+      </div>
+      <div>
+        <div class="detail-kv__label">Gate Scan Status</div>
+        <div class="detail-kv__val">{{ 'Used at ' + gate_pass.used_at.strftime('%H:%M UTC') if gate_pass.is_used else 'Not yet scanned' }}</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <div class="detail-kv__label">Reason for Leaving</div>
+      <div style="color:var(--text-secondary);">{{ gate_pass.reason }}</div>
+    </div>
+
+    {% if gate_pass.is_pending %}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:16px;padding-top:20px;border-top:1px solid var(--border-hairline);">
+        <form method="POST" action="{{ url_for('admin.approve_pass', pass_id=gate_pass.id) }}" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field-group">
+            <label class="field-label" for="approveRemark">Approval Remark (optional)</label>
+            <input id="approveRemark" name="remark" class="field-control" maxlength="300" placeholder="e.g. Approved for medical visit">
+          </div>
+          <button type="submit" class="btn btn--success">Approve &amp; Generate QR</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('admin.reject_pass', pass_id=gate_pass.id) }}" class="form-stack" onsubmit="return confirm('Confirm rejecting this gate pass request?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field-group">
+            <label class="field-label" for="rejectRemark">Rejection Remark (optional)</label>
+            <input id="rejectRemark" name="remark" class="field-control" maxlength="300" placeholder="e.g. Class hours conflict">
+          </div>
+          <button type="submit" class="btn btn--danger">Reject Application</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="remark-box">
+        <div class="detail-kv__label">Admin Decision Remark</div>
+        <div>{{ gate_pass.admin_remark or 'No remark recorded.' }}</div>
+      </div>
+      {% if gate_pass.is_approved and gate_pass.qr_image_filename %}
+        <div style="margin-top:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+          <div class="qr-stage" style="padding:10px;">
+            <img src="{{ url_for('static', filename='qr/' + gate_pass.qr_image_filename) }}" alt="Issued QR" style="width:150px;height:150px;">
+          </div>
+          <div>
+            <strong>Signed QR Issued</strong>
+            <p style="color:var(--text-muted);font-size:0.88rem;margin:6px 0 0;">
+              Valid only on {{ gate_pass.leaving_date.strftime('%B %d, %Y') }}.
+            </p>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Admin Console Sign In{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <aside class="auth-aside gs-reveal">
+    <div>
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-cyan);font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">
+        <i data-lucide="shield-check" style="width:15px;height:15px;"></i>
+        <span>Administration &amp; Security</span>
+      </div>
+      <h1 style="font-size:var(--text-2xl);margin-top:16px;margin-bottom:12px;">Warden &amp; Gate Control Center.</h1>
+      <p style="color:var(--text-secondary);margin:0;">
+        Review incoming student exit applications, attach remarks, mint signed QR passes, and scan departing passes at the gate.
+      </p>
+      <ul class="auth-bullets">
+        <li><i data-lucide="activity" style="width:16px;height:16px;color:var(--accent-cyan);"></i><span>Live analytics &amp; searchable pass ledger</span></li>
+        <li><i data-lucide="key-round" style="width:16px;height:16px;color:var(--accent-cyan);"></i><span>Brute-force rate limiting &amp; audit logging enabled</span></li>
+      </ul>
+    </div>
+    <div style="font-size:0.82rem;color:var(--text-muted);margin-top:24px;">
+      Student looking to apply? <a href="{{ url_for('auth.student_login') }}" style="color:var(--accent-cyan);font-weight:600;">Switch to Student Portal &rarr;</a>
+    </div>
+  </aside>
+
+  <section class="glass-card glass-card--padded gs-reveal">
+    <div class="auth-role-tabs" role="tablist" aria-label="Portal selector">
+      <a href="{{ url_for('auth.student_login') }}" class="auth-role-tab">Student Login</a>
+      <a href="{{ url_for('auth.admin_login') }}" class="auth-role-tab is-active">Admin Console</a>
+    </div>
+
+    <h2 style="font-size:var(--text-xl);margin-bottom:6px;">Administrator Sign In</h2>
+    <p style="color:var(--text-muted);margin:0 0 24px;font-size:0.9rem;">Authorized campus wardens and security administrators only.</p>
+
+    <form method="POST" class="form-stack" data-validate-form novalidate>
+      {{ form.hidden_tag() }}
+      <div class="field-group {% if form.email.errors %}has-error{% endif %}">
+        <label class="field-label" for="{{ form.email.id }}">{{ form.email.label.text }}</label>
+        {{ form.email(class="field-control", placeholder="admin@smartgate.edu", autocomplete="email", required=true) }}
+        {% for err in form.email.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <div class="field-group {% if form.password.errors %}has-error{% endif %}">
+        <label class="field-label" for="{{ form.password.id }}">{{ form.password.label.text }}</label>
+        {{ form.password(class="field-control", placeholder="Enter admin password", autocomplete="current-password", required=true) }}
+        {% for err in form.password.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+      </div>
+
+      <label style="display:inline-flex;align-items:center;gap:10px;font-size:0.88rem;color:var(--text-secondary);cursor:pointer;">
+        {{ form.remember_me() }}
+        <span>{{ form.remember_me.label.text }}</span>
+      </label>
+
+      <button type="submit" class="btn btn--primary" data-submit-btn>
+        <span class="btn__spinner" aria-hidden="true"></span>
+        <span>Sign In to Admin Console</span>
+      </button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/form-validation.js') }}" defer></script>
+{% endblock %}

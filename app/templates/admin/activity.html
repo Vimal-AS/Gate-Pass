@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin Audit Log{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('admin.dashboard') }}" style="font-size:0.85rem;color:var(--accent-cyan);">&larr; Back to Admin Console</a>
+    <h1 style="margin-top:6px;">Security Audit Log</h1>
+    <p style="color:var(--text-secondary);margin:6px 0 0;">Latest 100 security-relevant events across auth, approvals, and gate scans.</p>
+  </div>
+</div>
+
+<section class="glass-card glass-card--padded">
+  {% if logs %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Timestamp (UTC)</th>
+            <th>Action</th>
+            <th>Actor</th>
+            <th>Details</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td class="mono" style="font-size:0.8rem;">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td><span class="mono" style="color:var(--accent-cyan);font-weight:700;">{{ log.action }}</span></td>
+              <td>{{ log.actor.email if log.actor else 'Anonymous / System' }}</td>
+              <td>{{ log.details or '-' }}</td>
+              <td class="mono" style="font-size:0.8rem;color:var(--text-muted);">{{ log.ip_address or '-' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i data-lucide="history" class="empty-state__art"></i>
+      <h3>No audit events recorded yet</h3>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

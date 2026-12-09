@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% from "partials/_status_badge.html" import render_status_badge %}
+{% block title %}Pass {{ gate_pass.pass_code }}{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/response.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="response-shell">
+  <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+    <a href="{{ url_for('student.dashboard') }}" class="btn btn--ghost btn--sm">&larr; Back to My Passes</a>
+    {% if gate_pass.is_approved %}
+      <button type="button" class="btn btn--ghost btn--sm" onclick="window.print()">
+        <i data-lucide="printer" style="width:15px;height:15px;"></i>
+        <span>Print Pass</span>
+      </button>
+    {% endif %}
+  </div>
+
+  <article class="glass-card pass-ticket gs-reveal" {% if gate_pass.is_approved %}data-approved-celebrate="{{ gate_pass.pass_code }}"{% endif %}>
+    <div class="pass-ticket__info">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div class="mono" style="font-size:0.82rem;color:var(--accent-cyan);font-weight:700;">{{ gate_pass.pass_code }}</div>
+          <h1 style="font-size:var(--text-xl);margin-top:4px;">Gate Pass Response</h1>
+        </div>
+        {{ render_status_badge(gate_pass.status) }}
+      </div>
+
+      <div class="detail-kv-grid">
+        <div>
+          <div class="detail-kv__label">Student Name</div>
+          <div class="detail-kv__val">{{ gate_pass.applicant_name }}</div>
+        </div>
+        <div>
+          <div class="detail-kv__label">Register Number</div>
+          <div class="detail-kv__val mono">{{ gate_pass.register_number }}</div>
+        </div>
+        <div>
+          <div class="detail-kv__label">Department</div>
+          <div class="detail-kv__val">{{ gate_pass.department }}</div>
+        </div>
+        <div>
+          <div class="detail-kv__label">Date of Leaving</div>
+          <div class="detail-kv__val">{{ gate_pass.leaving_date.strftime('%B %d, %Y') }}</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="detail-kv__label">Reason for Leaving</div>
+        <div class="detail-kv__val" style="font-weight:400;color:var(--text-secondary);">{{ gate_pass.reason }}</div>
+      </div>
+
+      <div class="remark-box">
+        <div class="detail-kv__label">Administration Remark</div>
+        <div style="font-size:0.93rem;color:var(--text-primary);">
+          {% if gate_pass.admin_remark %}
+            {{ gate_pass.admin_remark }}
+          {% elif gate_pass.is_pending %}
+            Awaiting review by campus administration. You will be notified as soon as a decision is made.
+          {% else %}
+            No additional remark provided.
+          {% endif %}
+        </div>
+      </div>
+
+      {% if gate_pass.is_used %}
+        <div style="padding:10px 14px;border-radius:10px;background:var(--status-info-bg);color:var(--status-info);font-size:0.85rem;font-weight:600;">
+          Exit recorded at campus gate on {{ gate_pass.used_at.strftime('%b %d, %Y %H:%M') }} UTC.
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="pass-ticket__qr-pane">
+      {% if gate_pass.is_approved and gate_pass.qr_image_filename %}
+        <div class="qr-stage">
+          <div class="qr-scan-line" aria-hidden="true"></div>
+          <img
+            src="{{ url_for('static', filename='qr/' + gate_pass.qr_image_filename) }}"
+            alt="Digital Gate Pass QR Code for {{ gate_pass.pass_code }}"
+          >
+        </div>
+
+        <div style="font-size:0.82rem;color:var(--text-secondary);">
+          {% if gate_pass.leaving_date == today and not gate_pass.is_used %}
+            <strong style="color:var(--status-approved);">Valid Today</strong> &middot; Present at exit gate
+          {% elif gate_pass.leaving_date > today %}
+            Valid only on <strong>{{ gate_pass.leaving_date.strftime('%b %d, %Y') }}</strong>
+          {% elif gate_pass.is_used %}
+            Pass already scanned at gate
+          {% else %}
+            <strong style="color:var(--status-rejected);">Expired</strong> (was valid {{ gate_pass.leaving_date.strftime('%b %d, %Y') }})
+          {% endif %}
+        </div>
+
+        <a href="{{ url_for('student.download_qr', pass_id=gate_pass.id) }}" class="btn btn--primary no-print" style="width:100%;">
+          <i data-lucide="download" style="width:17px;height:17px;"></i>
+          <span>Download QR</span>
+        </a>
+      {% elif gate_pass.is_pending %}
+        <i data-lucide="hourglass" style="width:52px;height:52px;color:var(--status-pending);"></i>
+        <h3 style="font-size:1.1rem;">Approval Pending</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">
+          Your signed QR code is generated only after an administrator approves this request.
+        </p>
+      {% else %}
+        <i data-lucide="shield-x" style="width:52px;height:52px;color:var(--status-rejected);"></i>
+        <h3 style="font-size:1.1rem;">Pass Not Issued</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">
+          This application was rejected. No QR gate pass was generated.
+        </p>
+      {% endif %}
+    </div>
+  </article>
+</div>
+<canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
+{% endblock %}

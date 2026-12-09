@@ -1,0 +1,12 @@
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="toast toast--{{ category }}" role="status">
+          <div style="font-size:0.88rem;line-height:1.45;">{{ message }}</div>
+          <button type="button" class="btn btn--ghost btn--sm" data-dismiss-toast aria-label="Dismiss message" style="min-height:28px;padding:0 8px;">&times;</button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>

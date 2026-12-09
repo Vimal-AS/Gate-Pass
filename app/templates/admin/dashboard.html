@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% from "partials/_status_badge.html" import render_status_badge %}
+{% block title %}Admin Console{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div style="font-size:0.8rem;color:var(--accent-cyan);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">
+      Administration &middot; Gate Control
+    </div>
+    <h1 style="margin-top:4px;">Gate Pass Console</h1>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="{{ url_for('admin.export_csv', q=filters.q, status=filters.status, dept=filters.dept, date=filters.date) }}" class="btn btn--ghost btn--sm">
+      <i data-lucide="download" style="width:15px;height:15px;"></i>
+      <span>Export CSV</span>
+    </a>
+    <a href="{{ url_for('main.gate_scanner') }}" class="btn btn--primary btn--sm">
+      <i data-lucide="scan-line" style="width:15px;height:15px;"></i>
+      <span>Open Gate Scanner</span>
+    </a>
+  </div>
+</div>
+
+<section class="stats-grid">
+  <div class="glass-card stat-card gs-reveal">
+    <div class="stat-card__top"><span>Total Requests</span><i data-lucide="layers" style="width:16px;height:16px;"></i></div>
+    <div class="stat-card__value" data-countup="{{ stats.total }}">{{ stats.total }}</div>
+  </div>
+  <div class="glass-card stat-card gs-reveal">
+    <div class="stat-card__top"><span>Pending Review</span><i data-lucide="clock" style="width:16px;height:16px;color:var(--status-pending);"></i></div>
+    <div class="stat-card__value" style="color:var(--status-pending);" data-countup="{{ stats.pending }}">{{ stats.pending }}</div>
+  </div>
+  <div class="glass-card stat-card gs-reveal">
+    <div class="stat-card__top"><span>Approved</span><i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--status-approved);"></i></div>
+    <div class="stat-card__value" style="color:var(--status-approved);" data-countup="{{ stats.approved }}">{{ stats.approved }}</div>
+  </div>
+  <div class="glass-card stat-card gs-reveal">
+    <div class="stat-card__top"><span>Rejected</span><i data-lucide="x-circle" style="width:16px;height:16px;color:var(--status-rejected);"></i></div>
+    <div class="stat-card__value" style="color:var(--status-rejected);" data-countup="{{ stats.rejected }}">{{ stats.rejected }}</div>
+  </div>
+</section>
+
+<section class="glass-card glass-card--padded" style="margin-bottom:var(--space-6);">
+  <form method="GET" action="{{ url_for('admin.dashboard') }}" class="filter-bar">
+    <div class="field-group">
+      <label class="field-label" for="searchInput">Search</label>
+      <input id="searchInput" type="search" name="q" value="{{ filters.q }}" class="field-control" placeholder="Pass code, student name, reg no, reason...">
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="statusFilter">Status</label>
+      <select id="statusFilter" name="status" class="field-control">
+        <option value="All" {% if filters.status == 'All' %}selected{% endif %}>All Statuses</option>
+        <option value="Pending" {% if filters.status == 'Pending' %}selected{% endif %}>Pending</option>
+        <option value="Approved" {% if filters.status == 'Approved' %}selected{% endif %}>Approved</option>
+        <option value="Rejected" {% if filters.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="deptFilter">Department</label>
+      <select id="deptFilter" name="dept" class="field-control">
+        <option value="All">All Departments</option>
+        {% for d in departments %}
+          <option value="{{ d }}" {% if filters.dept == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="dateFilter">Leaving Date</label>
+      <input id="dateFilter" type="date" name="date" value="{{ filters.date }}" class="field-control">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="submit" class="btn btn--primary">Filter</button>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn--ghost">Reset</a>
+    </div>
+  </form>
+
+  {% if passes %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Pass Code</th>
+            <th>Student</th>
+            <th>Department</th>
+            <th>Leaving Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in passes %}
+            <tr data-pass-row="{{ p.id }}">
+              <td>
+                <a href="{{ url_for('admin.pass_detail', pass_id=p.id) }}" class="mono" style="color:var(--accent-cyan);font-weight:700;">
+                  {{ p.pass_code }}
+                </a>
+              </td>
+              <td>
+                <div style="font-weight:600;">{{ p.applicant_name }}</div>
+                <div class="mono" style="font-size:0.78rem;color:var(--text-muted);">{{ p.register_number }}</div>
+              </td>
+              <td style="max-width:210px;">
+                <div>{{ p.department }}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.reason }}</div>
+              </td>
+              <td>{{ p.leaving_date.strftime('%b %d, %Y') }}</td>
+              <td>{{ render_status_badge(p.status) }}</td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="btn btn--ghost btn--sm js-open-drawer" data-pass-id="{{ p.id }}">Inspect</button>
+                  {% if p.is_pending %}
+                    <form method="POST" action="{{ url_for('admin.approve_pass', pass_id=p.id) }}" style="margin:0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn--success btn--sm">Approve</button>
+                    </form>
+                    <button
+                      type="button"
+                      class="btn btn--danger btn--sm js-open-reject-modal"
+                      data-pass-id="{{ p.id }}"
+                      data-pass-code="{{ p.pass_code }}"
+                      data-student-name="{{ p.applicant_name }}"
+                    >Reject</button>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i data-lucide="inbox" class="empty-state__art"></i>
+      <h3>No matching gate passes</h3>
+      <p style="color:var(--text-muted);margin:0;">Try clearing your search or status filter.</p>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Detail Slide-Over Drawer -->
+<div class="drawer-backdrop" id="passDrawerBackdrop" aria-hidden="true">
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <div>
+        <div class="mono" id="drawerPassCode" style="font-size:0.82rem;color:var(--accent-cyan);"></div>
+        <h2 id="drawerTitle" style="font-size:var(--text-xl);">Pass Inspection</h2>
+      </div>
+      <button type="button" class="btn btn--icon" id="closeDrawerBtn" aria-label="Close drawer">
+        <i data-lucide="x" style="width:18px;height:18px;"></i>
+      </button>
+    </div>
+    <div id="drawerBody"></div>
+  </div>
+</div>
+
+<!-- Reject Confirmation Modal -->
+<div class="modal-backdrop" id="rejectModalBackdrop" aria-hidden="true">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+    <h2 id="rejectModalTitle" style="font-size:var(--text-xl);margin-bottom:8px;">Confirm Rejection</h2>
+    <p id="rejectModalSummary" style="color:var(--text-secondary);font-size:0.9rem;margin:0 0 18px;"></p>
+    <form method="POST" id="rejectModalForm" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field-group">
+        <label class="field-label" for="rejectRemarkInput">Reason / Remark (optional)</label>
+        <textarea id="rejectRemarkInput" name="remark" class="field-control" maxlength="300" placeholder="Provide a clear reason for declining this request..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn--ghost" id="cancelRejectModalBtn">Cancel</button>
+        <button type="submit" class="btn btn--danger">Confirm Reject</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/admin-dashboard.js') }}" defer></script>
+{% endblock %}

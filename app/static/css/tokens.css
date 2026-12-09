@@ -1,0 +1,137 @@
+:root {
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+  --text-sm: clamp(0.84rem, 0.81rem + 0.16vw, 0.9375rem);
+  --text-base: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem);
+  --text-lg: clamp(1.1rem, 1.02rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.3rem, 1.15rem + 0.65vw, 1.65rem);
+  --text-2xl: clamp(1.7rem, 1.35rem + 1.4vw, 2.35rem);
+  --text-hero: clamp(2.35rem, 1.65rem + 3.1vw, 4.15rem);
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  /* Blur & Transitions */
+  --blur-glass: blur(18px);
+  --blur-heavy: blur(28px);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 200ms;
+  --dur-mid: 360ms;
+  --dur-slow: 620ms;
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-elevated: 10;
+  --z-sticky: 40;
+  --z-dropdown: 60;
+  --z-drawer: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+
+  /* Dark Theme Palette (Default) */
+  --bg-canvas: #060913;
+  --bg-elevated: #0c1324;
+  --bg-subtle: #111b33;
+  --surface-glass: rgba(13, 20, 38, 0.74);
+  --surface-glass-strong: rgba(15, 23, 42, 0.92);
+  --surface-card-hover: rgba(24, 36, 66, 0.78);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --border-hairline: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
+
+  --accent-indigo: #6366f1;
+  --accent-cyan: #06b6d4;
+  --accent-gradient: linear-gradient(135deg, #6366f1 0%, #3b82f6 48%, #06b6d4 100%);
+  --accent-soft: rgba(99, 102, 241, 0.16);
+
+  /* Semantic Status Colors */
+  --status-pending: #f59e0b;
+  --status-pending-bg: rgba(245, 158, 11, 0.14);
+  --status-approved: #10b981;
+  --status-approved-bg: rgba(16, 185, 129, 0.14);
+  --status-rejected: #ef4444;
+  --status-rejected-bg: rgba(239, 68, 68, 0.14);
+  --status-info: #38bdf8;
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+
+  /* Shadows */
+  --shadow-sm: 0 4px 16px rgba(2, 6, 23, 0.35);
+  --shadow-md: 0 14px 36px rgba(2, 6, 23, 0.48);
+  --shadow-lg: 0 24px 60px rgba(2, 6, 23, 0.65);
+  --shadow-glow: 0 0 36px rgba(99, 102, 241, 0.28);
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 3px rgba(6, 182, 212, 0.45);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f3f6fb;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #e9eff8;
+  --surface-glass: rgba(255, 255, 255, 0.84);
+  --surface-glass-strong: rgba(255, 255, 255, 0.96);
+  --surface-card-hover: rgba(255, 255, 255, 0.96);
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  --border-hairline: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.2);
+
+  --accent-indigo: #4f46e5;
+  --accent-cyan: #0891b2;
+  --accent-gradient: linear-gradient(135deg, #4f46e5 0%, #2563eb 50%, #0891b2 100%);
+  --accent-soft: rgba(79, 70, 229, 0.1);
+
+  --status-pending: #b45309;
+  --status-pending-bg: rgba(245, 158, 11, 0.16);
+  --status-approved: #047857;
+  --status-approved-bg: rgba(16, 185, 129, 0.15);
+  --status-rejected: #b91c1c;
+  --status-rejected-bg: rgba(239, 68, 68, 0.13);
+  --status-info: #0369a1;
+  --status-info-bg: rgba(14, 165, 233, 0.14);
+
+  --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 14px 36px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.12);
+  --shadow-glow: 0 0 32px rgba(79, 70, 229, 0.18);
+
+  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-mid: 1ms;
+    --dur-slow: 1ms;
+  }
+}

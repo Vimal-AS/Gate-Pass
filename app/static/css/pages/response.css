@@ -1,0 +1,127 @@
+.response-shell {
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+.pass-ticket {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .pass-ticket {
+    grid-template-columns: 1.25fr 0.95fr;
+  }
+}
+
+.pass-ticket__info {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .pass-ticket__info {
+    padding: var(--space-8);
+    border-right: 1px dashed var(--border-strong);
+  }
+}
+
+.pass-ticket__qr-pane {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-4);
+  background: linear-gradient(180deg, var(--accent-soft), transparent);
+}
+
+.detail-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-4);
+}
+
+.detail-kv__label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.detail-kv__val {
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.remark-box {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+/* QR Reveal + Scan Line Sweep */
+.qr-stage {
+  position: relative;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  box-shadow: 0 0 38px rgba(16, 185, 129, 0.25);
+  overflow: hidden;
+  animation: qr-pop 520ms var(--ease-out-expo);
+}
+
+.qr-stage img {
+  display: block;
+  width: 220px;
+  height: 220px;
+  object-fit: contain;
+}
+
+.qr-scan-line {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #10b981, #06b6d4, transparent);
+  box-shadow: 0 0 14px #10b981;
+  animation: qr-scan-once 1.8s var(--ease-out-expo) infinite;
+}
+
+@keyframes qr-pop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes qr-scan-once {
+  0% { top: 12px; opacity: 0.2; }
+  50% { top: calc(100% - 14px); opacity: 1; }
+  100% { top: 12px; opacity: 0.2; }
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 150;
+}
+
+@media print {
+  .navbar,
+  .site-footer,
+  .ambient-backdrop,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+}
