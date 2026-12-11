@@ -3,6 +3,7 @@ from app import create_app
 from app.extensions import db
 from app.models import GatePass, Notification, User
 from app.utils.qr import generate_qr_image
+from app.utils.supabase_auth import is_supabase_enabled, supabase_admin_create_user
 from app.utils.tokens import generate_pass_token
 
 
@@ -105,6 +106,27 @@ def seed_database():
             print("[seed] Created sample gate passes and notifications.")
 
         db.session.commit()
+
+        if is_supabase_enabled() and app.config.get("SUPABASE_SERVICE_ROLE_KEY"):
+            for u, raw_pw in (
+                (admin, app.config["ADMIN_PASSWORD"]),
+                (student, app.config["DEMO_STUDENT_PASSWORD"]),
+            ):
+                ok, sb_payload, _ = supabase_admin_create_user(
+                    email=u.email,
+                    password=raw_pw,
+                    metadata={
+                        "name": u.name,
+                        "register_number": u.register_number,
+                        "department": u.department,
+                        "role": u.role,
+                    },
+                )
+                if ok and sb_payload.get("id") and not u.supabase_uid:
+                    u.supabase_uid = sb_payload["id"]
+                    db.session.commit()
+                    print(f"[seed] Synced user to Supabase Auth: {u.email}")
+
         print("[seed] Database ready.")
 
 

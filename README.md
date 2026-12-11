@@ -11,7 +11,7 @@ SmartGate replaces paper college gate slips with a secure, role-isolated digital
 
 ## Key Features
 
-- **Role-Isolated Auth & Brute-Force Protection**: Separate Student Login, Student Registration, and Admin Console Login portals backed by `Flask-Login`, `werkzeug` password hashing, `Flask-WTF` CSRF tokens, and `Flask-Limiter` rate limits.
+- **Role-Isolated Auth & Supabase Integration**: Separate Student Login, Student Registration, Admin Console Login, and Forgot/Reset Password flows powered by **Supabase Auth** (GoTrue REST) when `SUPABASE_URL` & `SUPABASE_ANON_KEY` are configured, with automatic local SQLite fallback for offline development, plus `Flask-Login`, CSRF tokens, and `Flask-Limiter` rate limits.
 - **Validated Gate Pass Applications**: Client-side + server-side validation for required fields, length limits, leaving date bounds (no past dates), and planned **Out-Time / Expected Return Time** windows.
 - **Overdue Return Tracking & Alerts**: Automatic detection of students who exited campus and missed their expected return time, triggering in-app alerts for both admins and students plus a one-click **Mark Returned** workflow and **Overdue** filter.
 - **Admin Console & Slide-Over Inspection**: Live KPI stat cards (including live overdue count), search & multi-filter table (status, department, date, overdue), slide-over pass detail drawer, reject confirmation modal, CSV export, and security audit log.
@@ -120,6 +120,19 @@ smartgate/
 ### Default Seeded Credentials (from `.env.example`)
 - **Admin Console** (`/auth/admin/login`): `admin@smartgate.edu` / `Admin@SmartGate2026`
 - **Demo Student** (`/auth/login`): `student@smartgate.edu` / `Student@2026`
+
+### Enabling Supabase Auth (Production Login)
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In **Project Settings → API**, copy your **Project URL** and **anon public key** (plus **service_role key** if you want `seed.py` to auto-create the seeded admin/student in Supabase).
+3. Add them to `.env`:
+   ```env
+   AUTH_PROVIDER=supabase
+   SUPABASE_URL=https://your-project-ref.supabase.co
+   SUPABASE_ANON_KEY=your-supabase-anon-key
+   SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+   ```
+4. In Supabase **Authentication → URL Configuration**, add `http://127.0.0.1:5000/auth/reset-password` (and your ngrok HTTPS URL) to **Redirect URLs** so password reset links work across devices.
+5. Run `python seed.py` and `python run.py`. For admins created manually in the Supabase Dashboard, set `user_metadata` to `{"role": "admin", "name": "Chief Warden"}`.
 
 ---
 

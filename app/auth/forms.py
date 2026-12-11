@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, PasswordField, SelectField, StringField, SubmitField
+from wtforms import BooleanField, HiddenField, PasswordField, SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp, ValidationError
 
 from app.models import User
@@ -109,3 +109,31 @@ class StudentRegisterForm(FlaskForm):
         normalized = field.data.strip().upper()
         if User.query.filter_by(register_number=normalized).first():
             raise ValidationError("This register number is already registered.")
+
+
+class ForgotPasswordForm(FlaskForm):
+    email = StringField(
+        "College Email",
+        filters=[_strip],
+        validators=[DataRequired(message="Email is required."), Email(), Length(max=120)],
+    )
+    submit = SubmitField("Send Recovery Link")
+
+
+class ResetPasswordForm(FlaskForm):
+    access_token = HiddenField("Access Token", validators=[DataRequired(message="Missing recovery token.")])
+    password = PasswordField(
+        "New Password",
+        validators=[
+            DataRequired(message="New password is required."),
+            Length(min=8, max=128, message="Password must be at least 8 characters."),
+        ],
+    )
+    confirm_password = PasswordField(
+        "Confirm New Password",
+        validators=[
+            DataRequired(message="Please confirm your new password."),
+            EqualTo("password", message="Passwords do not match."),
+        ],
+    )
+    submit = SubmitField("Update Password")

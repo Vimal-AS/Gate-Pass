@@ -22,25 +22,32 @@
         <li><i data-lucide="check" style="width:16px;height:16px;color:var(--status-approved);"></i><span>One-tap PNG download for offline gate display</span></li>
       </ul>
     </div>
-    <div style="font-size:0.82rem;color:var(--text-muted);margin-top:24px;">
+    <div style="font-size:0.86rem;color:var(--text-muted);margin-top:24px;">
       Need an account? <a href="{{ url_for('auth.student_register') }}" style="color:var(--accent-cyan);font-weight:600;">Register as a student &rarr;</a>
     </div>
   </aside>
 
-  <section class="glass-card glass-card--padded gs-reveal">
+  <section class="glass-card glass-card--padded auth-form-card gs-reveal">
     <div class="auth-role-tabs" role="tablist" aria-label="Portal selector">
       <a href="{{ url_for('auth.student_login') }}" class="auth-role-tab is-active">Student Login</a>
       <a href="{{ url_for('auth.admin_login') }}" class="auth-role-tab">Admin Console</a>
     </div>
 
+    {% if supabase_auth_enabled %}
+      <div class="auth-provider-pill">
+        <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+        <span>Secured by Supabase Auth</span>
+      </div>
+    {% endif %}
+
     <h2 style="font-size:var(--text-xl);margin-bottom:6px;">Welcome back</h2>
-    <p style="color:var(--text-muted);margin:0 0 24px;font-size:0.9rem;">Sign in with your college email and password.</p>
+    <p style="color:var(--text-muted);margin:0 0 22px;font-size:0.9rem;">Sign in with your college email and password.</p>
 
     <form method="POST" class="form-stack" data-validate-form novalidate>
       {{ form.hidden_tag() }}
       <div class="field-group {% if form.email.errors %}has-error{% endif %}">
         <label class="field-label" for="{{ form.email.id }}">{{ form.email.label.text }}</label>
-        {{ form.email(class="field-control", placeholder="you@college.edu", autocomplete="email", required=true) }}
+        {{ form.email(class="field-control", type="email", inputmode="email", autocapitalize="none", placeholder="you@college.edu", autocomplete="email", required=true) }}
         {% for err in form.email.errors %}
           <span class="field-error">{{ err }}</span>
         {% endfor %}
@@ -48,21 +55,34 @@
 
       <div class="field-group {% if form.password.errors %}has-error{% endif %}">
         <label class="field-label" for="{{ form.password.id }}">{{ form.password.label.text }}</label>
-        {{ form.password(class="field-control", placeholder="Enter your password", autocomplete="current-password", required=true) }}
+        <div class="password-input-wrap">
+          {{ form.password(class="field-control", placeholder="Enter your password", autocomplete="current-password", required=true) }}
+          <button type="button" class="password-toggle-btn" data-toggle-password aria-label="Show password" aria-pressed="false">
+            <i data-lucide="eye" class="js-eye-open" style="width:18px;height:18px;"></i>
+            <i data-lucide="eye-off" class="js-eye-closed" style="width:18px;height:18px;display:none;"></i>
+          </button>
+        </div>
         {% for err in form.password.errors %}
           <span class="field-error">{{ err }}</span>
         {% endfor %}
       </div>
 
-      <label style="display:inline-flex;align-items:center;gap:10px;font-size:0.88rem;color:var(--text-secondary);cursor:pointer;">
-        {{ form.remember_me() }}
-        <span>{{ form.remember_me.label.text }}</span>
-      </label>
+      <div class="auth-meta-row">
+        <label style="display:inline-flex;align-items:center;gap:10px;font-size:0.88rem;color:var(--text-secondary);cursor:pointer;min-height:44px;">
+          {{ form.remember_me() }}
+          <span>{{ form.remember_me.label.text }}</span>
+        </label>
+        <a href="{{ url_for('auth.forgot_password') }}" style="font-size:0.85rem;color:var(--accent-cyan);font-weight:600;">Forgot password?</a>
+      </div>
 
-      <button type="submit" class="btn btn--primary" data-submit-btn>
+      <button type="submit" class="btn btn--primary" data-submit-btn style="min-height:48px;">
         <span class="btn__spinner" aria-hidden="true"></span>
         <span>Sign In as Student</span>
       </button>
+
+      <div style="text-align:center;font-size:0.86rem;color:var(--text-muted);">
+        New student? <a href="{{ url_for('auth.student_register') }}" style="color:var(--accent-cyan);font-weight:600;">Create an account</a>
+      </div>
     </form>
   </section>
 </div>

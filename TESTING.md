@@ -13,6 +13,7 @@ Run the full suite from `smartgate/`:
 - **Pass Lifecycle & Validation (`tests/test_passes.py`)**: Past-date rejection, short/whitespace-only reason rejection, `expected_return_time <= leaving_time` rejection, admin notification on application, QR generated *only* after approval, idempotent 409 block on double-approve, PNG download, rejection without QR creation.
 - **Security & IDOR (`tests/test_security.py`)**: Cross-student IDOR blocked on `/student/pass/<id>`, `/student/pass/<id>/download-qr`, and `/api/notifications/<id>/read`; XSS payload escaping; SQL injection resilience on search; zero-PII signed QR payload verification & tamper rejection.
 - **Notifications, Gate Scanner, Return & Overdue (`tests/test_api_and_gate.py`)**: Notification polling & mark-all-read, Exit & Return gate QR verification, single-use replay prevention (`409 ALREADY_USED` / `409 ALREADY_RETURNED`), expired & future-dated token rejection, automatic overdue return alert dispatch, admin `mark-returned`, and CSV formula-injection neutralization.
+- **Supabase Auth & Password Recovery (`tests/test_supabase_auth.py`)**: Student signup with email-confirmation handling, Supabase login & auto-provisioning with role isolation, admin login sync, forgot/reset password recovery flow, logout session revocation, and network timeout error handling.
 
 ---
 

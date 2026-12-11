@@ -67,6 +67,24 @@
   };
 
   document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const wrap = btn.closest('.password-input-wrap');
+        const input = wrap ? wrap.querySelector('input') : null;
+        if (!input) return;
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        btn.setAttribute('aria-pressed', String(!showing));
+        const eyeOn = btn.querySelector('.js-eye-open');
+        const eyeOff = btn.querySelector('.js-eye-closed');
+        if (eyeOn && eyeOff) {
+          eyeOn.style.display = showing ? 'inline-block' : 'none';
+          eyeOff.style.display = showing ? 'none' : 'inline-block';
+        }
+      });
+    });
+
     document.querySelectorAll('[data-char-counter]').forEach((textarea) => {
       const counterId = textarea.getAttribute('data-char-counter');
       const counterEl = document.getElementById(counterId);

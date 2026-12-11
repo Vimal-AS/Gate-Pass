@@ -12,6 +12,14 @@ def _ensure_sqlite_columns() -> None:
     """Safely add new columns to existing SQLite tables without requiring manual migrations."""
     if db.engine.dialect.name != "sqlite":
         return
+
+    user_rows = db.session.execute(text("PRAGMA table_info(users)")).fetchall()
+    user_cols = {row[1] for row in user_rows}
+    added = False
+    if "supabase_uid" not in user_cols:
+        db.session.execute(text("ALTER TABLE users ADD COLUMN supabase_uid VARCHAR(64)"))
+        added = True
+
     rows = db.session.execute(text("PRAGMA table_info(gate_passes)")).fetchall()
     existing = {row[1] for row in rows}
     migrations = {
@@ -20,7 +28,6 @@ def _ensure_sqlite_columns() -> None:
         "returned_at": "DATETIME",
         "overdue_notified_at": "DATETIME",
     }
-    added = False
     for col_name, col_type in migrations.items():
         if col_name not in existing:
             db.session.execute(text(f"ALTER TABLE gate_passes ADD COLUMN {col_name} {col_type}"))
@@ -66,6 +73,8 @@ def create_app(config_name: str | None = None) -> Flask:
 
     @app.context_processor
     def inject_globals():
+        from app.utils.supabase_auth import is_supabase_enabled
+
         unread_count = 0
         if current_user.is_authenticated:
             from app.models import Notification
@@ -75,6 +84,7 @@ def create_app(config_name: str | None = None) -> Flask:
         return {
             "current_year": date.today().year,
             "unread_notifications_count": unread_count,
+            "supabase_auth_enabled": is_supabase_enabled(),
         }
 
     @app.after_request

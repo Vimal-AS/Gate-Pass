@@ -47,6 +47,12 @@ class Config:
     APP_BASE_URL = os.getenv("APP_BASE_URL", "http://127.0.0.1:5000")
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024  # 2 MB request ceiling
 
+    # Authentication Provider ('auto' uses Supabase when SUPABASE_URL & SUPABASE_ANON_KEY are set)
+    AUTH_PROVIDER = os.getenv("AUTH_PROVIDER", "auto")
+    SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+    SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
+    SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+
     # Seed defaults
     ADMIN_NAME = os.getenv("ADMIN_NAME", "Chief Warden")
     ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@smartgate.edu")
@@ -65,6 +71,9 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     RATELIMIT_ENABLED = False
     SERVER_NAME = "localhost"
+    SUPABASE_URL = ""
+    SUPABASE_ANON_KEY = ""
+    SUPABASE_SERVICE_ROLE_KEY = ""
 
 
 class ProductionConfig(Config):

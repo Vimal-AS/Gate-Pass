@@ -57,9 +57,9 @@
 
         <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:0;">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn--ghost btn--sm" title="Sign out ({{ current_user.name }})">
+          <button type="submit" class="btn btn--ghost btn--sm" aria-label="Sign out" title="Sign out ({{ current_user.name }})">
             <i data-lucide="log-out" style="width:15px;height:15px;"></i>
-            <span>Sign Out</span>
+            <span class="signout-label">Sign Out</span>
           </button>
         </form>
       {% else %}
@@ -84,6 +84,13 @@
         <a class="nav-link" href="{{ url_for('admin.activity_log') }}">Audit Log</a>
       {% endif %}
       <a class="nav-link" href="{{ url_for('main.notifications_page') }}">Notifications</a>
+      <form method="POST" action="{{ url_for('auth.logout') }}" style="margin:6px 0 0;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn--ghost" style="width:100%;justify-content:flex-start;">
+          <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+          <span>Sign Out ({{ current_user.name }})</span>
+        </button>
+      </form>
     {% else %}
       <a class="nav-link" href="{{ url_for('auth.student_login') }}">Student Login</a>
       <a class="nav-link" href="{{ url_for('auth.student_register') }}">Student Register</a>

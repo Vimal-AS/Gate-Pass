@@ -108,27 +108,27 @@
         <tbody>
           {% for p in passes %}
             <tr data-pass-row="{{ p.id }}">
-              <td>
+              <td data-label="Pass Code">
                 <a href="{{ url_for('admin.pass_detail', pass_id=p.id) }}" class="mono" style="color:var(--accent-cyan);font-weight:700;">
                   {{ p.pass_code }}
                 </a>
               </td>
-              <td>
+              <td data-label="Student">
                 <div style="font-weight:600;">{{ p.applicant_name }}</div>
                 <div class="mono" style="font-size:0.78rem;color:var(--text-muted);">{{ p.register_number }}</div>
               </td>
-              <td style="max-width:210px;">
+              <td data-label="Department" class="td-dept">
                 <div>{{ p.department }}</div>
                 <div style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.reason }}</div>
               </td>
-              <td>
+              <td data-label="Leaving Window">
                 <div>{{ p.leaving_date.strftime('%b %d, %Y') }}</div>
                 {% if p.leaving_time and p.expected_return_time %}
                   <div class="mono" style="font-size:0.76rem;color:var(--text-muted);">{{ p.leaving_time.strftime('%H:%M') }}–{{ p.expected_return_time.strftime('%H:%M') }}</div>
                 {% endif %}
               </td>
-              <td>
-                <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start;">
+              <td data-label="Status">
+                <div class="td-status-stack">
                   {{ render_status_badge(p.status) }}
                   {% if p.is_overdue %}
                     <span class="status-badge status-badge--rejected" style="padding:3px 9px;font-size:0.68rem;">Overdue</span>
@@ -139,7 +139,7 @@
                   {% endif %}
                 </div>
               </td>
-              <td>
+              <td data-label="Actions">
                 <div class="row-actions">
                   <button type="button" class="btn btn--ghost btn--sm js-open-drawer" data-pass-id="{{ p.id }}">Inspect</button>
                   {% if p.is_pending %}
