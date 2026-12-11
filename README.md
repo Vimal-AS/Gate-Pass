@@ -136,21 +136,36 @@ smartgate/
 
 ---
 
-## Multi-Device & Mobile Testing with ngrok
+## Multi-Device & Mobile Testing (No ngrok Required)
 
-To test the student portal, QR download, and mobile camera gate scanner on your phone:
+### Option A: Same Wi-Fi / LAN (Phone, Tablet, Another Laptop)
+1. Connect your PC and your phone/tablet to the **same Wi-Fi network** (or mobile hotspot).
+2. Start SmartGate:
+   ```bat
+   venv\Scripts\python.exe run.py
+   ```
+   `run.py` binds to `0.0.0.0:5000` (threaded) and automatically prints your LAN URL, e.g.:
+   ```text
+   SmartGate Server URLs:
+     Local:   http://127.0.0.1:5000
+     Network: http://192.168.1.25:5000  (open this on phone/tablet/other laptop on same Wi-Fi)
+   ```
+3. If another device cannot connect, allow TCP port `5000` in Windows Defender Firewall (one-time admin PowerShell command):
+   ```powershell
+   New-NetFirewallRule -DisplayName "SmartGate Port 5000" -Direction Inbound -LocalPort 5000 -Protocol TCP -Action Allow
+   ```
+4. Open `http://<YOUR-LAN-IP>:5000` on your phone/tablet browser.
+   - **Gate Scanner over HTTP Wi-Fi**: Since mobile browsers require HTTPS for live video streams, tap **Scan Photo / File** on `/gate/scan` to capture a QR photo directly with your phone camera without needing HTTPS or ngrok.
 
-1. Start SmartGate locally on port `5000`:
-   ```bash
-   python run.py
-   ```
-2. In a second terminal, launch an HTTPS tunnel with ngrok:
-   ```bash
-   ngrok http 5000
-   ```
-3. Copy the `https://xxxx.ngrok-free.app` forwarding URL and open it on your mobile device.
-   - Camera access for `/gate/scan` requires HTTPS (provided automatically by ngrok).
-   - If serving behind HTTPS exclusively, set `SESSION_COOKIE_SECURE=true` in `.env`.
+### Option B: Cloud Hosting (Access Anywhere Without ngrok)
+- Deploy to Render, Railway, or a Linux VPS behind HTTPS (`ProxyFix` is pre-configured in `app/__init__.py`).
+- Set `AUTH_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SESSION_COOKIE_SECURE=true`, and a strong `SECRET_KEY`.
+
+### Option C: Optional ngrok Tunnel
+If you still want a temporary public HTTPS link for live video scanning:
+```bash
+ngrok http 5000
+```
 
 ---
 

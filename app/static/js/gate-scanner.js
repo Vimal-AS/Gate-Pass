@@ -79,8 +79,35 @@
 
     const startBtn = document.getElementById('startScannerBtn');
     const stopBtn = document.getElementById('stopScannerBtn');
+    const fileInput = document.getElementById('qrImageInput');
+    const secHint = document.getElementById('cameraSecurityHint');
     let scanner = null;
     let lastScanned = '';
+
+    if (secHint && !window.isSecureContext) {
+      secHint.style.display = 'block';
+    }
+
+    if (fileInput && typeof window.Html5Qrcode !== 'undefined') {
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const fileScanner = new window.Html5Qrcode('qrReader');
+          const decodedText = await fileScanner.scanFile(file, true);
+          if (input) input.value = decodedText;
+          await verifyToken(decodedText);
+        } catch (err) {
+          renderResult({
+            valid: false,
+            status: 'QR_NOT_FOUND',
+            message: 'Could not detect a SmartGate QR code in that photo. Try a clearer close-up.',
+          });
+        } finally {
+          fileInput.value = '';
+        }
+      });
+    }
 
     if (startBtn && stopBtn && typeof window.Html5Qrcode !== 'undefined') {
       startBtn.addEventListener('click', async () => {
@@ -105,7 +132,7 @@
           renderResult({
             valid: false,
             status: 'CAMERA_UNAVAILABLE',
-            message: 'Could not start camera. Use HTTPS (ngrok) or paste token manually below.',
+            message: 'Live camera requires HTTPS on remote devices. Use "Scan Photo / File" or paste the token manually.',
           });
         }
       });

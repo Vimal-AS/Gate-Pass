@@ -27,9 +27,17 @@
     <section class="glass-card glass-card--padded">
       <div id="qrReader" style="width:100%;max-width:440px;margin:0 auto 16px;border-radius:14px;overflow:hidden;"></div>
       <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-        <button type="button" class="btn btn--primary" id="startScannerBtn">Start Camera Scanner</button>
+        <button type="button" class="btn btn--primary" id="startScannerBtn">Start Live Camera</button>
         <button type="button" class="btn btn--ghost" id="stopScannerBtn" disabled>Stop Camera</button>
+        <label class="btn btn--ghost" for="qrImageInput" style="cursor:pointer;">
+          <i data-lucide="camera" style="width:16px;height:16px;"></i>
+          <span>Scan Photo / File</span>
+        </label>
+        <input type="file" id="qrImageInput" accept="image/*" capture="environment" class="sr-only">
       </div>
+      <p id="cameraSecurityHint" style="display:none;margin:14px 0 0;text-align:center;font-size:0.82rem;color:var(--text-muted);">
+        On another device over HTTP Wi-Fi, browsers restrict live video preview — tap <strong>Scan Photo / File</strong> to capture with your phone camera directly.
+      </p>
     </section>
 
     <section class="glass-card glass-card--padded">

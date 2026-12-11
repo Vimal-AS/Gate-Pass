@@ -3,6 +3,7 @@ import os
 from flask import Flask, jsonify, render_template, request
 from flask_login import current_user
 from sqlalchemy import text
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import CONFIG_MAP
 from app.extensions import csrf, db, limiter, login_manager
@@ -45,6 +46,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(CONFIG_MAP[config_name])
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     os.makedirs(app.instance_path, exist_ok=True)
     os.makedirs(app.config["QR_OUTPUT_DIR"], exist_ok=True)
