@@ -1,6 +1,9 @@
+import json
+import ssl
 from typing import Any
+import urllib.error
+import urllib.request
 from flask import current_app
-import requests
 
 
 def is_supabase_enabled() -> bool:
@@ -35,11 +38,7 @@ def _endpoint(path: str) -> str:
     return f"{base}/auth/v1{path}"
 
 
-def _extract_error(resp: requests.Response, fallback: str) -> str:
-    try:
-        data = resp.json()
-    except ValueError:
-        return fallback
+def _extract_error(data: dict, fallback: str) -> str:
     raw = (
         data.get("msg")
         or data.get("error_description")
@@ -57,76 +56,109 @@ def _extract_error(resp: requests.Response, fallback: str) -> str:
     return str(raw)
 
 
+def _request_json(
+    method: str,
+    url: str,
+    headers: dict[str, str],
+    payload: dict[str, Any] | None = None,
+    timeout: int = 10,
+) -> tuple[int, dict]:
+    """
+    Execute an HTTPS JSON request using the OS native trust store
+    (ssl.create_default_context) so Windows/macOS/Linux certificates verify cleanly.
+    """
+    body_bytes = json.dumps(payload).encode("utf-8") if payload is not None else None
+    req = urllib.request.Request(url=url, data=body_bytes, headers=headers, method=method)
+    ctx = ssl.create_default_context()
+
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            raw = resp.read().decode("utf-8", errors="ignore")
+            data = json.loads(raw) if raw.strip() else {}
+            return resp.status, data
+    except urllib.error.HTTPError as err:
+        raw = err.read().decode("utf-8", errors="ignore") if err.fp else ""
+        try:
+            data = json.loads(raw) if raw.strip() else {}
+        except ValueError:
+            data = {}
+        return err.code, data
+
+
 def supabase_signup(email: str, password: str, metadata: dict[str, Any]) -> tuple[bool, dict, str]:
     """Register a user in Supabase Auth. Returns (ok, payload, error_message)."""
     try:
-        resp = requests.post(
+        status, data = _request_json(
+            "POST",
             _endpoint("/signup"),
             headers=_base_headers(),
-            json={"email": email, "password": password, "data": metadata},
+            payload={"email": email, "password": password, "data": metadata},
             timeout=10,
         )
-    except requests.RequestException:
+    except (urllib.error.URLError, TimeoutError, OSError):
         return False, {}, "Authentication service is temporarily unreachable. Please try again."
 
-    if resp.status_code in (200, 201):
-        return True, resp.json(), ""
+    if status in (200, 201):
+        return True, data, ""
 
-    return False, {}, _extract_error(resp, "Unable to create account.")
+    return False, {}, _extract_error(data, "Unable to create account.")
 
 
 def supabase_signin_password(email: str, password: str) -> tuple[bool, dict, str]:
     """Authenticate email + password via Supabase GoTrue. Returns (ok, payload, error_message)."""
     try:
-        resp = requests.post(
+        status, data = _request_json(
+            "POST",
             _endpoint("/token?grant_type=password"),
             headers=_base_headers(),
-            json={"email": email, "password": password},
+            payload={"email": email, "password": password},
             timeout=10,
         )
-    except requests.RequestException:
+    except (urllib.error.URLError, TimeoutError, OSError):
         return False, {}, "Authentication service is temporarily unreachable. Please try again."
 
-    if resp.status_code == 200:
-        return True, resp.json(), ""
+    if status == 200:
+        return True, data, ""
 
-    return False, {}, _extract_error(resp, "Invalid email or password.")
+    return False, {}, _extract_error(data, "Invalid email or password.")
 
 
 def supabase_send_password_reset(email: str, redirect_to: str) -> tuple[bool, str]:
     """Trigger a Supabase password recovery email."""
     try:
-        resp = requests.post(
+        status, data = _request_json(
+            "POST",
             _endpoint("/recover"),
             headers=_base_headers(),
-            json={"email": email, "redirect_to": redirect_to},
+            payload={"email": email, "redirect_to": redirect_to},
             timeout=10,
         )
-    except requests.RequestException:
+    except (urllib.error.URLError, TimeoutError, OSError):
         return False, "Authentication service is temporarily unreachable. Please try again."
 
-    if resp.status_code in (200, 204):
+    if status in (200, 204):
         return True, ""
 
-    return False, _extract_error(resp, "Could not send password reset email.")
+    return False, _extract_error(data, "Could not send password reset email.")
 
 
 def supabase_update_password(access_token: str, new_password: str) -> tuple[bool, str]:
     """Update a user's password in Supabase using a recovery/session access token."""
     try:
-        resp = requests.put(
+        status, data = _request_json(
+            "PUT",
             _endpoint("/user"),
             headers=_base_headers(token=access_token),
-            json={"password": new_password},
+            payload={"password": new_password},
             timeout=10,
         )
-    except requests.RequestException:
+    except (urllib.error.URLError, TimeoutError, OSError):
         return False, "Authentication service is temporarily unreachable. Please try again."
 
-    if resp.status_code == 200:
+    if status == 200:
         return True, ""
 
-    return False, _extract_error(resp, "Reset link is invalid or expired.")
+    return False, _extract_error(data, "Reset link is invalid or expired.")
 
 
 def supabase_signout(access_token: str | None) -> None:
@@ -134,12 +166,14 @@ def supabase_signout(access_token: str | None) -> None:
     if not access_token or not is_supabase_enabled():
         return
     try:
-        requests.post(
+        _request_json(
+            "POST",
             _endpoint("/logout"),
             headers=_base_headers(token=access_token),
+            payload={},
             timeout=5,
         )
-    except requests.RequestException:
+    except (urllib.error.URLError, TimeoutError, OSError):
         pass
 
 
@@ -151,10 +185,11 @@ def supabase_admin_create_user(
     if not service_key or not current_app.config.get("SUPABASE_URL"):
         return False, {}, "Service role key not configured."
     try:
-        resp = requests.post(
+        status, data = _request_json(
+            "POST",
             _endpoint("/admin/users"),
             headers=_base_headers(use_service_role=True),
-            json={
+            payload={
                 "email": email,
                 "password": password,
                 "email_confirm": True,
@@ -162,9 +197,9 @@ def supabase_admin_create_user(
             },
             timeout=10,
         )
-    except requests.RequestException:
+    except (urllib.error.URLError, TimeoutError, OSError):
         return False, {}, "Could not reach Supabase Admin API."
 
-    if resp.status_code in (200, 201):
-        return True, resp.json(), ""
-    return False, {}, _extract_error(resp, "Could not provision Supabase user.")
+    if status in (200, 201):
+        return True, data, ""
+    return False, {}, _extract_error(data, "Could not provision Supabase user.")

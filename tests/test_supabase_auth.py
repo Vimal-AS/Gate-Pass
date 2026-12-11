@@ -1,15 +1,7 @@
-from types import SimpleNamespace
-import requests
+import urllib.error
 
 from app.models import User
 from tests.conftest import extract_csrf_token
-
-
-def _mock_response(status_code: int, payload: dict):
-    return SimpleNamespace(
-        status_code=status_code,
-        json=lambda: payload,
-    )
 
 
 def _enable_supabase(app):
@@ -21,24 +13,24 @@ def _enable_supabase(app):
 def test_supabase_student_signup_email_confirmation_and_signin(client, app, monkeypatch):
     _enable_supabase(app)
 
-    def fake_post(url, headers=None, json=None, timeout=10):
-        if url.endswith("/auth/v1/signup"):
-            return _mock_response(
+    def fake_request(method, url, headers=None, payload=None, timeout=10):
+        if method == "POST" and url.endswith("/auth/v1/signup"):
+            return (
                 200,
                 {
                     "id": "sb-uid-student-101",
-                    "email": json["email"],
-                    "user_metadata": json["data"],
+                    "email": payload["email"],
+                    "user_metadata": payload["data"],
                 },
             )
-        if "/auth/v1/token" in url:
-            return _mock_response(
+        if method == "POST" and "/auth/v1/token" in url:
+            return (
                 200,
                 {
                     "access_token": "sb-jwt-token-abc",
                     "user": {
                         "id": "sb-uid-student-101",
-                        "email": json["email"],
+                        "email": payload["email"],
                         "user_metadata": {
                             "name": "Priya Mani",
                             "register_number": "22CSE088",
@@ -48,11 +40,11 @@ def test_supabase_student_signup_email_confirmation_and_signin(client, app, monk
                     },
                 },
             )
-        if url.endswith("/auth/v1/logout"):
-            return _mock_response(204, {})
-        raise AssertionError(f"Unexpected URL: {url}")
+        if method == "POST" and url.endswith("/auth/v1/logout"):
+            return 204, {}
+        raise AssertionError(f"Unexpected request: {method} {url}")
 
-    monkeypatch.setattr("app.utils.supabase_auth.requests.post", fake_post)
+    monkeypatch.setattr("app.utils.supabase_auth._request_json", fake_request)
 
     # Registration when Supabase requires email verification (no access_token yet)
     reg_page = client.get("/auth/register")
@@ -111,15 +103,15 @@ def test_supabase_student_signup_email_confirmation_and_signin(client, app, monk
 def test_supabase_auto_provisions_admin_and_handles_password_reset(client, app, monkeypatch):
     _enable_supabase(app)
 
-    def fake_post(url, headers=None, json=None, timeout=10):
-        if "/auth/v1/token" in url:
-            return _mock_response(
+    def fake_request(method, url, headers=None, payload=None, timeout=10):
+        if method == "POST" and "/auth/v1/token" in url:
+            return (
                 200,
                 {
                     "access_token": "sb-admin-jwt",
                     "user": {
                         "id": "sb-uid-admin-900",
-                        "email": json["email"],
+                        "email": payload["email"],
                         "user_metadata": {
                             "name": "Hostel Dean",
                             "role": "admin",
@@ -127,20 +119,16 @@ def test_supabase_auto_provisions_admin_and_handles_password_reset(client, app, 
                     },
                 },
             )
-        if url.endswith("/auth/v1/recover"):
-            return _mock_response(200, {})
-        if url.endswith("/auth/v1/logout"):
-            return _mock_response(204, {})
-        raise AssertionError(f"Unexpected URL: {url}")
-
-    def fake_put(url, headers=None, json=None, timeout=10):
-        if url.endswith("/auth/v1/user"):
+        if method == "POST" and url.endswith("/auth/v1/recover"):
+            return 200, {}
+        if method == "POST" and url.endswith("/auth/v1/logout"):
+            return 204, {}
+        if method == "PUT" and url.endswith("/auth/v1/user"):
             assert headers.get("Authorization") == "Bearer sb-recovery-token"
-            return _mock_response(200, {"id": "sb-uid-admin-900"})
-        raise AssertionError(f"Unexpected PUT URL: {url}")
+            return 200, {"id": "sb-uid-admin-900"}
+        raise AssertionError(f"Unexpected request: {method} {url}")
 
-    monkeypatch.setattr("app.utils.supabase_auth.requests.post", fake_post)
-    monkeypatch.setattr("app.utils.supabase_auth.requests.put", fake_put)
+    monkeypatch.setattr("app.utils.supabase_auth._request_json", fake_request)
 
     # Admin user created in Supabase Dashboard auto-provisions locally on first login
     admin_page = client.get("/auth/admin/login")
@@ -189,10 +177,10 @@ def test_supabase_auto_provisions_admin_and_handles_password_reset(client, app, 
 def test_supabase_network_failure_returns_clean_flash_error(client, app, monkeypatch):
     _enable_supabase(app)
 
-    def fail_post(*args, **kwargs):
-        raise requests.Timeout("timed out")
+    def fail_request(*args, **kwargs):
+        raise urllib.error.URLError("timed out")
 
-    monkeypatch.setattr("app.utils.supabase_auth.requests.post", fail_post)
+    monkeypatch.setattr("app.utils.supabase_auth._request_json", fail_request)
 
     page = client.get("/auth/login")
     res = client.post(
