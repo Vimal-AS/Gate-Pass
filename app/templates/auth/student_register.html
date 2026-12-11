@@ -37,7 +37,7 @@
     <h2 style="font-size:var(--text-xl);margin-bottom:6px;">Register Student Account</h2>
     <p style="color:var(--text-muted);margin:0 0 22px;font-size:0.9rem;">Works seamlessly across phone, tablet, and desktop.</p>
 
-    <form method="POST" class="form-stack" data-validate-form novalidate>
+    <form method="POST" class="form-stack" autocomplete="off" data-validate-form novalidate>
       {{ form.hidden_tag() }}
       <div class="field-group {% if form.name.errors %}has-error{% endif %}">
         <label class="field-label" for="{{ form.name.id }}">{{ form.name.label.text }}</label>
@@ -60,7 +60,7 @@
 
       <div class="field-group {% if form.email.errors %}has-error{% endif %}">
         <label class="field-label" for="{{ form.email.id }}">{{ form.email.label.text }}</label>
-        {{ form.email(class="field-control", type="email", inputmode="email", autocapitalize="none", placeholder="student@smartgate.edu", autocomplete="email", required=true) }}
+        {{ form.email(class="field-control", type="email", inputmode="email", autocapitalize="none", placeholder="student@smartgate.edu", autocomplete="off", readonly=true, data_no_autofill=true, required=true) }}
         {% for err in form.email.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
       </div>
 
@@ -68,7 +68,7 @@
         <div class="field-group {% if form.password.errors %}has-error{% endif %}">
           <label class="field-label" for="{{ form.password.id }}">{{ form.password.label.text }}</label>
           <div class="password-input-wrap">
-            {{ form.password(class="field-control", placeholder="Min 8 characters", minlength="8", autocomplete="new-password", required=true) }}
+            {{ form.password(class="field-control", placeholder="Min 8 characters", minlength="8", autocomplete="new-password", readonly=true, data_no_autofill=true, required=true) }}
             <button type="button" class="password-toggle-btn" data-toggle-password aria-label="Show password" aria-pressed="false">
               <i data-lucide="eye" class="js-eye-open" style="width:18px;height:18px;"></i>
               <i data-lucide="eye-off" class="js-eye-closed" style="width:18px;height:18px;display:none;"></i>

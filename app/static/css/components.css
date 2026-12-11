@@ -297,6 +297,15 @@ textarea.field-control {
   box-shadow: var(--focus-ring);
 }
 
+.field-control:-webkit-autofill,
+.field-control:-webkit-autofill:hover,
+.field-control:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-elevated) inset;
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .field-group.has-error .field-control {
   border-color: var(--status-rejected);
   animation: field-shake 360ms var(--ease-out-expo);

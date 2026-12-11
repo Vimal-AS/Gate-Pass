@@ -67,6 +67,18 @@
   };
 
   document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-no-autofill]').forEach((input) => {
+      const unlock = () => {
+        if (input.hasAttribute('readonly')) {
+          input.removeAttribute('readonly');
+        }
+      };
+      input.addEventListener('pointerdown', unlock, { passive: true });
+      input.addEventListener('touchstart', unlock, { passive: true });
+      input.addEventListener('focus', unlock);
+      input.addEventListener('keydown', unlock);
+    });
+
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const wrap = btn.closest('.password-input-wrap');
