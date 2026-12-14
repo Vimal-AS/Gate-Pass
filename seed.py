@@ -26,7 +26,15 @@ def seed_database():
             db.session.flush()
             print(f"[seed] Created admin: {admin.email}")
         else:
-            print(f"[seed] Admin already exists: {admin.email}")
+            was_role = admin.role
+            admin.role = "admin"
+            admin.name = app.config["ADMIN_NAME"]
+            admin.department = "Campus Administration"
+            admin.set_password(app.config["ADMIN_PASSWORD"])
+            if was_role != "admin":
+                print(f"[seed] Promoted existing user to admin: {admin.email}")
+            else:
+                print(f"[seed] Admin synced: {admin.email}")
 
         student_email = app.config["DEMO_STUDENT_EMAIL"].strip().lower()
         student = User.query.filter_by(email=student_email).first()
